@@ -6,11 +6,11 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060807;color:#ddd8c7;font-family:'Courier New',monospace}canvas{display:block}
 #hud{position:fixed;inset:0;z-index:4;pointer-events:none;text-shadow:0 2px 4px #000}
-#top{position:absolute;left:22px;right:22px;top:16px;display:flex;justify-content:space-between}#label{font-size:10px;letter-spacing:4px;color:#99998a}#objective{margin-top:7px;font-size:16px}.fuels{display:flex;gap:7px}.fuel{width:17px;height:31px;border:1px solid #9e9b87;border-radius:2px 2px 5px 5px;background:#111}.fuel.on{background:linear-gradient(#e3a35a,#82291e);box-shadow:0 0 13px #b84d32}
+#top{position:absolute;left:22px;right:22px;top:16px;display:flex;justify-content:space-between}#label{font-size:10px;letter-spacing:4px;color:#99998a}#objective{margin-top:7px;font-size:16px}#clock{position:absolute;right:22px;top:58px;text-align:right;font-size:13px;color:#c8c3aa}#clockTime{font-size:18px;letter-spacing:2px}.fuels{display:flex;gap:7px}.fuel{width:17px;height:31px;border:1px solid #9e9b87;border-radius:2px 2px 5px 5px;background:#111}.fuel.on{background:linear-gradient(#e3a35a,#82291e);box-shadow:0 0 13px #b84d32}
 #bottom{position:absolute;left:22px;bottom:20px}.small{font-size:10px;letter-spacing:3px;color:#99998a}#track{width:160px;height:7px;margin-top:5px;border:1px solid #777565;background:#111}#power{height:100%;background:#bcc5a8}
 #prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:9px 15px;border:1px solid #777;opacity:0;transition:.15s;background:rgba(5,7,6,.85)}#prompt.show{opacity:1}
 #danger{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle,transparent 35%,rgba(130,8,5,.85));opacity:0}
-#screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(40,43,36,.55),rgba(3,5,4,.97) 68%);transition:opacity .8s}#screen.hidden{opacity:0;pointer-events:none}.panel{text-align:center;width:min(680px,calc(100% - 36px))}h1{margin:0;font-family:Impact,'Arial Black',sans-serif;font-size:clamp(60px,10vw,105px);line-height:.78;letter-spacing:3px;color:#9e2a20;text-shadow:0 5px 22px #000}#subtitle{margin:24px 0;font-size:12px;letter-spacing:5px;color:#aaa78f}.story{max-width:510px;margin:0 auto 28px;line-height:1.8;color:#bbb69f;font-size:14px}button{pointer-events:auto;border:1px solid #77745f;background:#181915;color:#ddd6bd;font-family:inherit;font-size:14px;letter-spacing:2px;padding:14px 22px;cursor:pointer}button:hover{border-color:#ad3025;color:#fff}#controls{margin-top:18px;font-size:10px;color:#777768}
+#screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(40,43,36,.55),rgba(3,5,4,.97) 68%);transition:opacity .8s}#screen.hidden{opacity:0;pointer-events:none}.panel{text-align:center;width:min(680px,calc(100% - 36px))}h1{margin:0;font-family:Impact,'Arial Black',sans-serif;font-size:clamp(60px,10vw,105px);line-height:.78;letter-spacing:3px;color:#9e2a20;text-shadow:0 5px 22px #000}#subtitle{margin:24px 0;font-size:12px;letter-spacing:5px;color:#aaa78f}.story{max-width:510px;margin:0 auto 28px;line-height:1.8;color:#bbb69f;font-size:14px}button{pointer-events:auto;border:2px solid #bfb99e;border-radius:0;background:#d8d2b8;color:#171711;font-family:Arial,sans-serif;font-weight:700;font-size:14px;padding:11px 18px;cursor:pointer;box-shadow:3px 3px 0 #4b4a3e}button:hover{background:#f1edcf}button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #4b4a3e}#controls{margin-top:18px;font-size:10px;color:#777768}
 #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border:1px solid rgba(255,255,230,.75);border-radius:50%}
 #mobile{display:none;position:fixed;z-index:8;inset:0;pointer-events:none}#stick{position:absolute;left:24px;bottom:28px;width:112px;height:112px;border:1px solid rgba(220,210,180,.18);border-radius:50%;pointer-events:auto;background:rgba(10,12,10,.25)}#knob{position:absolute;width:48px;height:48px;left:31px;top:31px;border-radius:50%;border:1px solid rgba(220,210,180,.25);background:rgba(160,150,120,.12)}#action{position:absolute;right:24px;bottom:35px;width:82px;height:82px;border-radius:50%;pointer-events:auto}
 @media(max-width:800px),(pointer:coarse){#mobile{display:block}#bottom{bottom:150px}#track{width:120px}#prompt{bottom:145px}#controls{display:none}}
@@ -18,7 +18,7 @@
 </head>
 <body>
 <div id="screen"><div class="panel"><h1>O SINAL<br>DA FAZENDA</h1><div id="subtitle">ALGUÉM TELEFONA ÀS 3:17</div><p class="story">A fazenda voltou a funcionar depois de dez anos vazia. Seu irmão ligou de lá ontem à noite.<br>Encontre três galões, reative o gerador e saia antes que o campo te encontre.</p><button id="start">ENTRAR NA FAZENDA</button><div id="controls">WASD para mover · MOUSE para olhar · SHIFT correr · E interagir</div></div></div>
-<div id="hud"><div id="top"><div><div id="label">OBJETIVO</div><div id="objective">Encontrar os galões de combustível</div></div><div class="fuels"><div class="fuel"></div><div class="fuel"></div><div class="fuel"></div></div></div><div id="bottom"><div class="small">FÔLEGO</div><div id="track"><div id="power"></div></div></div><div id="prompt"></div><div id="cross"></div></div><div id="danger"></div>
+<div id="hud"><div id="top"><div><div id="label">OBJETIVO</div><div id="objective">Encontrar os galões de combustível</div></div><div class="fuels"><div class="fuel"></div><div class="fuel"></div><div class="fuel"></div></div></div><div id="clock"><div id="clockTime">03:17</div><div id="clockPeriod">MADRUGADA</div></div><div id="bottom"><div class="small">FÔLEGO</div><div id="track"><div id="power"></div></div></div><div id="prompt"></div><div id="cross"></div></div><div id="danger"></div>
 <div id="mobile"><div id="stick"><div id="knob"></div></div><button id="action">USAR</button></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
@@ -36,6 +36,42 @@ const hemi=new THREE.HemisphereLight(0x718180,0x15180f,.42);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0xadc1bd,1.15);moon.position.set(-35,55,-20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-70;moon.shadow.camera.right=70;moon.shadow.camera.top=70;moon.shadow.camera.bottom=-70;scene.add(moon);
 
 const flashlight=new THREE.SpotLight(0xffedbd,18,38,Math.PI/7,0.38,1.15);flashlight.position.copy(camera.position);flashlight.target.position.set(0,0,-10);flashlight.castShadow=true;flashlight.shadow.mapSize.set(1024,1024);scene.add(flashlight,flashlight.target);
+
+// clocks, lighting, and procedural audio
+let gameHour=3+17/60;
+let audioContext,masterGain,windSource,windGain,droneSource,droneGain;
+function initAudio(){
+ if(audioContext)return;
+ audioContext=new (window.AudioContext||window.webkitAudioContext)();masterGain=audioContext.createGain();masterGain.gain.value=.22;masterGain.connect(audioContext.destination);
+ const noiseBuffer=audioContext.createBuffer(1,audioContext.sampleRate*3,audioContext.sampleRate),data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length*.3);
+ windSource=audioContext.createBufferSource();windSource.buffer=noiseBuffer;windSource.loop=true;windGain=audioContext.createGain();windGain.gain.value=.08;
+ const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=420;windSource.connect(filter);filter.connect(windGain);windGain.connect(masterGain);windSource.start();
+ droneSource=audioContext.createOscillator();droneSource.type='sawtooth';droneSource.frequency.value=43;droneGain=audioContext.createGain();droneGain.gain.value=.018;droneSource.connect(droneGain);droneGain.connect(masterGain);droneSource.start();
+}
+function sound(type){
+ if(!audioContext)return;
+ const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(masterGain);
+ if(type==='pickup'){osc.frequency.setValueAtTime(220,now);osc.frequency.exponentialRampToValueAtTime(520,now+.18);gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+.35);osc.start(now);osc.stop(now+.36)}
+ else if(type==='generator'){osc.type='square';osc.frequency.value=68;gain.gain.setValueAtTime(.12,now);gain.gain.exponentialRampToValueAtTime(.001,now+.7);osc.start(now);osc.stop(now+.72)}
+ else if(type==='jump'){osc.type='sine';osc.frequency.value=38;gain.gain.setValueAtTime(.14,now);gain.gain.exponentialRampToValueAtTime(.001,now+.45);osc.start(now);osc.stop(now+.46)}
+}
+function updateClock(dt){
+ gameHour=(gameHour+dt*.018)%24;
+ const hour=Math.floor(gameHour),minute=Math.floor((gameHour-hour)*60);
+ document.getElementById('clockTime').textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');
+ let period,bg,sky,hemiPower,sunPower,fog;
+ if(hour>=5&&hour<8){period='MANHÃ';bg=0x7d8a78;sky=0x6f7e78;hemiPower=.9;sunPower=.75;fog=.012}
+ else if(hour>=8&&hour<16){period='DIA';bg=0x9baf9c;sky=0x91aaa4;hemiPower=1.15;sunPower=1.25;fog=.009}
+ else if(hour>=16&&hour<18){period='TARDE';bg=0x938b74;sky=0x9b8268;hemiPower=.82;sunPower=1.05;fog=.013}
+ else if(hour>=18&&hour<21){period='ANOITECER';bg=0x4b4a50;sky=0x5b5149;hemiPower=.55;sunPower=.55;fog=.016}
+ else if(hour>=21||hour<3){period='NOITE';bg=0x080c0b;sky=0x080d0e;hemiPower=.42;sunPower=.3;fog=.018}
+ else {period='MADRUGADA';bg=0x111512;sky=0x111816;hemiPower=.32;sunPower=.18;fog=.021}
+ document.getElementById('clockPeriod').textContent=period;
+ scene.background.setHex(bg);scene.fog.color.setHex(sky);scene.fog.density=fog;
+ hemi.intensity=hemiPower;moon.intensity=sunPower;
+ const angle=(gameHour/24)*Math.PI*2-Math.PI/2;moon.position.set(Math.cos(angle)*55,Math.max(8,Math.sin(angle)*55),Math.sin(angle)*55);
+ if(droneGain){droneGain.gain.setTargetAtTime(period==='NOITE'||period==='MADRUGADA'?(.025+(collectedCount?0.018:0)):0.008,audioContext.currentTime,.4)}
+}
 
 function box(w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function cyl(rt,rb,h,segments,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
@@ -95,6 +131,24 @@ const rockMat=mat(0x51544a,.95);for(let i=0;i<28;i++){const x=(Math.random()<.5?
 // telephone poles and wires
 for(const z of [-55,-20,15,50]){cyl(.18,.25,7,8,mat(0x45392b),-45,3.5,z);box(4,.16,.16,mat(0x45392b),-45,6.8,z)}
 
+// farmhouse yard details
+box(12,.45,7,mat(0x4b4a40),-30,.22,2);
+for(let i=0;i<8;i++){const chair=new THREE.Mesh(new THREE.BoxGeometry(2.1,.18,.18),mat(0x514635));chair.position.set(-34+(i%4)*2.2,.9,5+Math.floor(i/4)*2.2);chair.rotation.y=(i%2)*.08;chair.castShadow=true;scene.add(chair)}
+// well
+cyl(3,3,1.5,16,mat(0x68675d),-56,0.75,-10);cyl(2.55,2.55,1.2,16,mat(0x151815),-56,1.45,-10);for(let i=0;i<2;i++){const post=cyl(.12,.12,4,8,mat(0x554a34),-58+i*4,3,-10);post.castShadow=true}box(4.5,.18,.18,mat(0x554a34),-56,5,-10);
+// hay bales
+for(let i=0;i<7;i++){const bale=cyl(.9,.9,2.2,10,mat(0xb99c5f),38+i%3*2.1,.9,-46-Math.floor(i/3)*2);bale.rotation.z=Math.PI/2}
+// old truck
+box(5,1.8,3,mat(0x3d493f),-18,1.1,38);box(2.7,1.5,2.8,mat(0x2f3830),-20,2.35,38);for(const x of [-20,-16])for(const z of [36.3,39.7]){const wheel=cyl(.75,.75,.35,12,mat(0x111210),x,.75,z);wheel.rotation.x=Math.PI/2}
+// water tower
+cyl(.35,.35,8,8,mat(0x514634),67,4,34);cyl(.35,.35,8,8,mat(0x514634),78,4,34);cyl(5,5,6,16,mat(0x46565a),72.5,11,34);const tankTop=new THREE.Mesh(new THREE.SphereGeometry(5,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x46565a));tankTop.position.set(72.5,14,34);tankTop.castShadow=true;scene.add(tankTop)
+// sheds and animal pens
+box(14,7,10,mat(0x3e4939),-72,3.5,-28);box(14.2,.35,10.2,mat(0x24251f),-72,7.2,-28);
+fenceLine(-85,-38,-55,-38,6);fenceLine(-85,-38,-85,-10,6);fenceLine(-55,-38,-55,-10,6);fenceLine(-85,-10,-55,-10,6);
+for(let i=0;i<8;i++){const sheep=new THREE.Mesh(new THREE.DodecahedronGeometry(.7,1),mat(0xb2ad98));sheep.position.set(-80+(i%4)*6,.7,-32+Math.floor(i/4)*6);sheep.scale.y=.8;sheep.castShadow=true;scene.add(sheep);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),mat(0x272722));head.position.set(sheep.position.x+.55,.65,sheep.position.z);head.castShadow=true;scene.add(head)}
+// puddles
+for(let i=0;i<12;i++){const puddle=new THREE.Mesh(new THREE.CircleGeometry(.8+Math.random()*2,16),new THREE.MeshStandardMaterial({color:0x1a2422,roughness:.15,metalness:.15,transparent:true,opacity:.8}));puddle.rotation.x=-Math.PI/2;puddle.position.set(-5+Math.random()*18,.04,-10+Math.random()*55);scene.add(puddle)}
+
 // fuel cans
 const fuelPos=[[-48,0,-30],[48,0,12],[18,0,-48]];const fuels=[];for(const p of fuelPos){const g=new THREE.Group();g.position.set(p[0],.4,p[2]);const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,1.1),mat(0x74301f));body.castShadow=true;g.add(body);const cap=new THREE.Mesh(new THREE.BoxGeometry(.7,.35,.7),mat(0x8b4a32));cap.position.y=1.45;g.add(cap);const handle=new THREE.Mesh(new THREE.TorusGeometry(.65,.09,6,12,Math.PI),mat(0x8b4a32));handle.position.set(0,1.55,0);handle.rotation.z=Math.PI;g.add(handle);scene.add(g);fuels.push({mesh:g,collected:false})}
 
@@ -102,7 +156,7 @@ const fuelPos=[[-48,0,-30],[48,0,12],[18,0,-48]];const fuels=[];for(const p of f
 const monster=new THREE.Group();monster.position.set(-64,0,58);scene.add(monster);const fur=mat(0x080909,.65);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(1.3,3.2,5,8),fur);torso.position.y=3.2;torso.scale.set(.9,1,1);torso.castShadow=true;monster.add(torso);for(const x of [-.9,.9]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.28,3.8,4,6),fur);arm.position.set(x,2.8,.1);arm.rotation.z=x*.12;arm.castShadow=true;monster.add(arm);const claw=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,5),mat(0xb4ad94));claw.position.set(x*1.15,.75,.2);claw.rotation.z=x*.3;monster.add(claw)}for(const x of [-.55,.55]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xe3c98f}));eye.position.set(x,4.05,.95);monster.add(eye)}
 
 // player state
-let started=false,dead=false,won=false,yaw=0,pitch=-.04,stamina=100,t=0,last=performance.now();const keys={};
+let started=false,dead=false,won=false,yaw=0,pitch=-.04,stamina=100,t=0,last=performance.now(),collectedCount=0;const keys={};
 const player={x:0,z:26};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLower()))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
@@ -121,11 +175,11 @@ function interact(){
  if(!started||dead||won)return;
  for(const f of fuels){
   if(!f.collected&&f.mesh.position.distanceTo(new THREE.Vector3(player.x,0,player.z))<4){
-   f.collected=true;f.mesh.visible=false;return;
+   f.collected=true;f.mesh.visible=false;collectedCount++;sound('pickup');return;
   }
  }
  if(Math.hypot(player.x-generator.position.x,player.z-generator.position.z)<5&&fuels.filter(f=>f.collected).length===3){
-  generatorActive=true;
+  generatorActive=true;sound('generator');
  }
  if(generatorActive&&Math.hypot(player.x-exitPos.x,player.z-exitPos.z)<6){
   won=true;
@@ -136,7 +190,7 @@ let generatorActive=false;
 const exitPos=new THREE.Vector3(0,0,78);
 
 function resetGame(){
- player.x=0;player.z=26;stamina=100;yaw=0;pitch=-.04;generatorActive=false;dead=false;won=false;started=true;
+ player.x=0;player.z=26;stamina=100;yaw=0;pitch=-.04;gameHour=3+17/60;collectedCount=0;generatorActive=false;dead=false;won=false;started=true;
  fuels.forEach(f=>{f.collected=false;f.mesh.visible=true});
  monster.position.set(-64,0,58);monster.visible=true;genPanelGlow.intensity=0;
  for(const key in keys)keys[key]=false;
@@ -147,9 +201,9 @@ function resetGame(){
  document.getElementById('start').textContent='ENTRAR NA FAZENDA';
  if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();
 }
-document.getElementById('start').onclick=()=>{if(dead||won)resetGame();else{started=true;document.getElementById('screen').classList.add('hidden');if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()}};
+document.getElementById('start').onclick=()=>{initAudio();if(audioContext.state==='suspended')audioContext.resume();if(dead||won)resetGame();else{started=true;document.getElementById('screen').classList.add('hidden');if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()}};
 
-function update(dt){if(!started||dead||won)return;t+=dt;let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);fx+=touch.x;fz+=touch.y;if(fx||fz){const l=Math.hypot(fx,fz);fx/=l;fz/=l;const running=(keys.shift||stamina<100&&keys.shift)?true:false;const speed=running&&stamina>1?12:7;if(running)stamina=Math.max(0,stamina-dt*11);else stamina=Math.min(100,stamina+dt*6);const sx=(-Math.sin(yaw)*fx+Math.cos(yaw)*fz)*speed*dt,sz=(-Math.cos(yaw)*fx-Math.sin(yaw)*fz)*speed*dt;if(!collision(player.x+sx,player.z))player.x+=sx;if(!collision(player.x,player.z+sz))player.z+=sz}else stamina=Math.min(100,stamina+dt*5);
+function update(dt){if(!started||dead||won)return;t+=dt;updateClock(dt);let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);fx+=touch.x;fz+=touch.y;if(fx||fz){const l=Math.hypot(fx,fz);fx/=l;fz/=l;const running=(keys.shift||stamina<100&&keys.shift)?true:false;const speed=running&&stamina>1?12:7;if(running)stamina=Math.max(0,stamina-dt*11);else stamina=Math.min(100,stamina+dt*6);const sx=(-Math.sin(yaw)*fx+Math.cos(yaw)*fz)*speed*dt,sz=(-Math.cos(yaw)*fx-Math.sin(yaw)*fz)*speed*dt;if(!collision(player.x+sx,player.z))player.x+=sx;if(!collision(player.x,player.z+sz))player.z+=sz}else stamina=Math.min(100,stamina+dt*5);
  camera.position.set(player.x,2.1,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');flashlight.position.copy(camera.position);flashlight.target.position.set(player.x-Math.sin(yaw)*10,2.1+pitch*6,player.z-Math.cos(yaw)*10);
  const collected=fuels.filter(f=>f.collected).length;document.querySelectorAll('.fuel').forEach((e,i)=>e.classList.toggle('on',i<collected));document.getElementById('power').style.width=stamina+'%';document.getElementById('objective').textContent=generatorActive?'Voltar para a estrada':(collected===0?'Encontrar os galões de combustível':`Ligar o gerador — ${collected}/3 galões`);
  let prompt='';if(!generatorActive&&collected===3&&Math.hypot(player.x-generator.position.x,player.z-generator.position.z)<5)prompt='[ E ] LIGAR GERADOR';else if(generatorActive&&Math.hypot(player.x-exitPos.x,player.z-exitPos.z)<6)prompt='[ E ] SAIR';else for(const f of fuels)if(!f.collected&&f.mesh.position.distanceTo(new THREE.Vector3(player.x,0,player.z))<4)prompt='[ E ] PEGAR GALÃO';const pe=document.getElementById('prompt');pe.textContent=prompt;pe.classList.toggle('show',!!prompt);
