@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>O Sinal da Fazenda</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --blood:#ad1f16; --amber:#d7ad65; --ink:#090909; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#080908; }
+    canvas { display:block; width:100%; height:100%; }
+    #grain { position:fixed; inset:-50%; z-index:3; pointer-events:none; opacity:.16; mix-blend-mode:overlay;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+      animation:grain .16s steps(2) infinite; }
+    @keyframes grain { 0%{transform:translate(0)} 25%{transform:translate(3%, -4%)} 50%{transform:translate(-5%,2%)} 75%{transform:translate(4%,5%)} 100%{transform:translate(-2,-3%)} }
+    #hud { position:fixed; inset:0; z-index:5; pointer-events:none; color:#ddd4b8; font-family:'Courier New',Courier,monospace; text-shadow:0 2px 3px #000; }
+    #top { position:absolute; left:24px; right:24px; top:18px; display:flex; justify-content:space-between; align-items:flex-start; }
+    #objective { max-width:min(420px,58vw); }
+    #objectiveLabel { font-size:11px; letter-spacing:3px; color:#9d9b8d; }
+    #objectiveText { margin-top:5px; font-size:17px; }
+    #collect { display:flex; gap:7px; }
+    .fuel { width:19px; height:32px; border:1px solid #aaa48f; border-radius:2px 2px 5px 5px; background:rgba(10,10,9,.7); position:relative; box-shadow:0 3px 10px #000; }
+    .fuel:before { content:''; position:absolute; width:7px; height:5px; left:5px; top:-6px; background:#aaa48f; }
+    .fuel.on { background:linear-gradient(#df9d3a,#8c321f); box-shadow:0 0 12px rgba(224,103,45,.7); }
+    #bottom { position:absolute; left:24px; bottom:20px; display:flex; align-items:flex-end; gap:12px; }
+    #battery { width:170px; }
+    .small { font-size:10px; letter-spacing:2px; color:#999887; }
+    #powerTrack { height:7px; margin-top:5px; border:1px solid #777565; background:#151612; }
+    #power { height:100%; width:100%; background:#aab7a0; transition:width .2s, background .2s; }
+    #prompt { position:absolute; left:50%; bottom:90px; transform:translateX(-50%); padding:8px 14px; background:rgba(7,8,7,.78); border:1px solid rgba(208,191,153,.35); font-size:15px; opacity:0; transition:.15s; }
+    #prompt.show { opacity:1; }
+    #screen { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%,rgba(40,42,35,.35),rgba(3,4,3,.96) 65%),#080908; transition:opacity .8s; }
+    #screen.hidden { opacity:0; pointer-events:none; }
+    .panel { width:min(680px,calc(100% - 40px)); text-align:center; }
+    h1 { margin:0; color:#a72b20; font-family:Impact,'Arial Black',sans-serif; font-size:clamp(56px,10vw,96px); line-height:.86; letter-spacing:4px; text-shadow:0 5px 20px #000,0 0 30px rgba(150,20,12,.25); }
+    .subtitle { margin:18px 0 28px; color:#aaa58f; font-family:'Courier New',Courier,monospace; font-size:14px; letter-spacing:5px; }
+    .story { max-width:500px; margin:0 auto 30px; color:#b3ae9a; font-family:'Courier New',Courier,monospace; font-size:15px; line-height:1.7; }
+    button { pointer-events:auto; border:1px solid #716e60; background:rgba(20,21,17,.9); color:#d3cbb1; font-family:'Courier New',Courier,monospace; font-size:16px; letter-spacing:2px; padding:14px 22px; cursor:pointer; box-shadow:0 8px 30px #000; }
+    button:hover { border-color:#ad3025; color:#fff; }
+    #controls { margin-top:20px; color:#777768; font-size:11px; letter-spacing:1px; }
+    #danger { position:fixed; inset:0; z-index:4; pointer-events:none; opacity:0; background:radial-gradient(circle,transparent 35%,rgba(138,10,7,.8) 100%); mix-blend-mode:multiply; transition:opacity .25s; }
+    #mobile { display:none; position:fixed; z-index:8; inset:0; pointer-events:none; }
+    #stick { position:absolute; left:24px; bottom:30px; width:112px; height:112px; border:1px solid rgba(210,200,170,.18); border-radius:50%; background:rgba(20,20,17,.18); pointer-events:auto; }
+    #knob { position:absolute; width:48px; height:48px; left:31px; top:31px; border-radius:50%; border:1px solid rgba(220,210,180,.25); background:rgba(160,150,120,.12); }
+    #action { position:absolute; right:25px; bottom:38px; width:82px; height:82px; border-radius:50%; pointer-events:auto; font-size:13px; }
+    @media(max-width:800px),(pointer:coarse) { #mobile{display:block} #bottom{bottom:145px} #battery{width:120px} #top{top:10px;left:12px;right:12px} #prompt{bottom:140px} #controls{display:none} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas><div id="grain"></div><div id="danger"></div>
+  <div id="hud">
+    <div id="top"><div id="objective"><div id="objectiveLabel">OBJETIVO</div><div id="objectiveText">Encontrar os galões de combustível</div></div><div id="collect"><div class="fuel" id="f0"></div><div class="fuel" id="f1"></div><div class="fuel" id="f2"></div></div></div>
+    <div id="bottom"><div id="battery"><div class="small">FÔLEGO</div><div id="powerTrack"><div id="power"></div></div></div></div>
+    <div id="prompt"></div>
+  </div>
+  <div id="screen"><div class="panel"><h1>O Sinal da<br>Fazenda</h1><div class="subtitle">ALGUÉM TELEFONA ÀS 3:17</div><p class="story">A velha fazenda ficou silenciosa há dez anos. Seu irmão ligou de lá ontem à noite.<br>Encontre três galões de combustível, ligue o gerador e saia antes que o campo te encontre.</p><button id="start">ENTRAR NA FAZENDA</button><div id="controls">WASD ou setas para mover · SHIFT para correr · E para interagir</div></div></div>
+  <div id="mobile"><div id="stick"><div id="knob"></div></div><button id="action">USAR</button></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)} addEventListener('resize',resize);resize();
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let started=false,won=false,dead=false,last=0,t=0;
+const world={w:1600,h:1200};
+const player={x:800,y:980,r:13,angle:-Math.PI/2,speed:145,power:100};
+const fuel=[{x:390,y:330,g:false},{x:1230,y:300,g:false},{x:1180,y:930,g:false}];
+const generator={x:800,y:190,r:38,active:false};
+const exit={x:800,y:1080,r:42};
+const monster={x:180,y:180,r:28,active:false,seen:false};
+const structures=[
+ {x:610,y:170,w:380,h:220,type:'house'}, {x:80,y:480,w:280,h:180,type:'barn'}, {x:1280,y:500,w:180,h:150,type:'shed'},
+ {x:520,y:620,w:120,h:90,type:'silo'}, {x:980,y:620,w:120,h:90,type:'silo'}
+];
+const poles=[];for(let x=250;x<1450;x+=200)poles.push({x,y:760+rnd(-30,30)});
+const trees=[];for(let i=0;i<105;i++){let x=rnd(20,1580),y=rnd(20,1180);if(Math.hypot(x-800,y-980)<140||Math.hypot(x-800,y-190)<180||structures.some(s=>x>s.x-35&&x<s.x+s.w+35&&y>s.y-35&&y<s.y+s.h+35))i--;else trees.push({x,y,s:rnd(.8,1.5),lean:rnd(-.2,.2)})}
+const keys={};
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const shake={v:0};
+function canMove(x,y,r=13){if(x<r||y<r||x>world.w-r||y>world.h-r)return false;for(const s of structures){let pad=s.type==='house'?20:10;if(x+r>s.x-pad&&x-r<s.x+s.w+pad&&y+r>s.y-pad&&y-r<s.y+s.h+pad)return false}return true}
+function update(dt){
+ if(!started||dead||won)return;t+=dt;
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;let running=keys.shift&&player.power>3;let sp=running?230:145;player.power-=running?dt*8:0;player.power=clamp(player.power,0,100);let nx=player.x+dx*sp*dt,ny=player.y+dy*sp*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;player.angle=Math.atan2(dy,dx)}
+ else player.power=clamp(player.power+dt*2,0,100);
+ let count=fuel.filter(f=>f.g).length;
+ if(!generator.active)monster.active=count>=1;
+ if(monster.active&&!generator.active){let mdx=player.x-monster.x,mdy=player.y-monster.y,ml=Math.hypot(mdx,mdy);if(ml>1){let ms=42+(count*18)+Math.min(t*0.8,30);monster.x+=mdx/ml*ms*dt;monster.y+=mdy/ml*ms*dt}if(ml<42){dead=true;document.getElementById('screen').classList.remove('hidden');document.querySelector('#screen h1').innerHTML='VOCÊ FOI<br>ENCONTRADO';document.querySelector('.subtitle').textContent='A FAZENDA NÃO TE DEVOLVE';document.querySelector('.story').textContent='À 3:17, o telefone tocou outra vez.';document.querySelector('#start').textContent='TENTAR NOVAMENTE';}}
+ let prompt='';let near=null;
+ for(const f of fuel){if(!f.g&&Math.hypot(player.x-f.x,player.y-f.y)<55){prompt='[ E ] PEGAR GALÃO';near=f}}
+ if(!near&&Math.hypot(player.x-generator.x,player.y-generator.y)<65&&!generator.active){prompt='[ E ] LIGAR GERADOR'}
+ if(!near&&generator.active&&Math.hypot(player.x-exit.x,player.y-exit.y)<65){prompt='[ E ] SAIR';near=exit}
+ let pe=document.getElementById('prompt');pe.textContent=prompt;pe.classList.toggle('show',!!prompt);window.near=near;
+ document.querySelectorAll('.fuel').forEach((el,i)=>el.classList.toggle('on',fuel[i].g));
+ document.getElementById('objectiveText').textContent=generator.active?'Voltar para a estrada':(count===0?'Encontrar os galões de combustível':`Ligar o gerador — ${count}/3 galões`);
+ document.getElementById('power').style.width=player.power+'%';document.getElementById('power').style.background=player.power<25?'#8c281f':'#aab7a0';
+ let dist=Math.hypot(player.x-monster.x,player.y-monster.y),danger=clamp(1-dist/480,0,.85);document.getElementById('danger').style.opacity=monster.active?danger:0;shake.v*=.9;if(danger>.45)shake.v=danger*.8;
+}
+function interact(){if(!started||dead||won)return;if(window.near&&window.near.g===false){window.near.g=true;if(fuel.every(f=>f.g))document.getElementById('objectiveText').textContent='Levando os galões ao gerador'}else if(window.near===exit&&generator.active){won=true;document.getElementById('screen').classList.remove('hidden');document.querySelector('#screen h1').innerHTML='VOCÊ<br>ESCAPOU';document.querySelector('.subtitle').textContent='POR ENQUANTO';document.querySelector('.story').textContent='Atrás de você, as luzes da fazenda apagam. O telefone toca antes de você sair da estrada.';document.querySelector('#start').textContent='JOGAR NOVAMENTE'}else if(Math.hypot(player.x-generator.x,player.y-generator.y)<65&&!generator.active){if(fuel.every(f=>f.g)){generator.active=true;monster.active=false;document.getElementById('objectiveText').textContent='Voltar para a estrada'}else {document.getElementById('objectiveText').textContent=`Faltam ${3-fuel.filter(f=>f.g).length} galões`;}}}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')interact()});
+function worldTo(x,y){let sx=W/2-(player.x-W/2);return {x:x+sx,y:y}} // unused
+function draw(){ctx.save();ctx.clearRect(0,0,W,H);let camX=clamp(player.x-W/2,0,Math.max(0,world.w-W)),camY=clamp(player.y-H/2,0,Math.max(0,world.h-H));let sx=rnd(-shake.v,shake.v),sy=rnd(-shake.v,shake.v);ctx.translate(-camX+sx,-camY+sy);
+ // ground
+ let g=ctx.createRadialGradient(player.x,player.y,50,player.x,player.y,760);g.addColorStop(0,'#272a21');g.addColorStop(.55,'#171914');g.addColorStop(1,'#0d0f0d');ctx.fillStyle=g;ctx.fillRect(0,0,world.w,world.h);
+ ctx.globalAlpha=.18;ctx.strokeStyle='#6f7357';ctx.lineWidth=1;for(let x=0;x<world.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}for(let y=0;y<world.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}ctx.globalAlpha=1;
+ // road
+ ctx.fillStyle='#25251f';ctx.beginPath();ctx.moveTo(730,1200);ctx.bezierCurveTo(760,920,710,700,760,440);ctx.bezierCurveTo(780,300,765,200,800,0);ctx.lineTo(850,0);ctx.bezierCurveTo(830,250,820,500,790,700);ctx.bezierCurveTo(760,900,790,1050,780,1200);ctx.fill();
+ // fence
+ ctx.strokeStyle='#4c4232';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,420);ctx.lineTo(520,420);ctx.lineTo(520,250);ctx.moveTo(1080,420);ctx.lineTo(1600,420);ctx.lineTo(1600,250);ctx.stroke();ctx.lineWidth=3;for(let x=20;x<520;x+=55){ctx.beginPath();ctx.moveTo(x,420);ctx.lineTo(x,390);ctx.stroke()}for(let x=1100;x<1600;x+=55){ctx.beginPath();ctx.moveTo(x,420);ctx.lineTo(x,390);ctx.stroke()} 
+ // structures
+ for(const s of structures){ctx.fillStyle='#171711';ctx.fillRect(s.x,s.y,s.w,s.h);ctx.strokeStyle='#4b4637';ctx.lineWidth=3;ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.fillStyle='#242419';for(let y=s.y+8;y<s.y+s.h;y+=24){ctx.fillRect(s.x+5,y,s.w-10,5)}if(s.type==='house'||s.type==='barn'){ctx.fillStyle='#171711';ctx.beginPath();ctx.moveTo(s.x-25,s.y);ctx.lineTo(s.x+s.w/2,s.y-75);ctx.lineTo(s.x+s.w+25,s.y);ctx.fill();ctx.fillStyle='#090a08';ctx.fillRect(s.x+s.w/2-20,s.y+45,40,75)}}
+ // silo
+ ctx.fillStyle='#33382d';for(const s of structures.filter(v=>v.type==='silo')){ctx.beginPath();ctx.ellipse(s.x+s.w/2,s.y+s.h/2,s.w/2,s.h/2,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#55594a';ctx.stroke()}
+ // poles
+ for(const p of poles){ctx.fillStyle='#3c382c';ctx.fillRect(p.x-4,p.y-55,8,55);ctx.fillStyle='#171711';ctx.fillRect(p.x-18,p.y-58,36,6)}
+ // generator
+ ctx.fillStyle=generator.active?'#4a4e3c':'#252820';ctx.fillRect(generator.x-34,generator.y-22,68,44);ctx.strokeStyle='#77745f';ctx.strokeRect(generator.x-34,generator.y-22,68,44);ctx.fillStyle=generator.active?'#d6a04b':'#10110e';ctx.fillRect(generator.x-9,generator.y-14,18,28);if(generator.active){ctx.globalAlpha=.15+Math.sin(t*8)*.08;ctx.fillStyle='#f1ca7d';ctx.beginPath();ctx.arc(generator.x,generator.y,90,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ // fuel
+ for(const f of fuel){if(!f.g){ctx.fillStyle='#762b20';ctx.fillRect(f.x-13,f.y-20,26,40);ctx.strokeStyle='#a34732';ctx.strokeRect(f.x-13,f.y-20,26,40);ctx.fillStyle='#b84d38';ctx.fillRect(f.x-7,f.y-27,14,8);ctx.beginPath();ctx.arc(f.x,f.y,34+Math.sin(t*3)*3,0,Math.PI*2);ctx.fillStyle='rgba(178,122,62,.08)';ctx.fill()}}
+ // exit
+ ctx.fillStyle=generator.active?'#647056':'#22231d';ctx.fillRect(exit.x-38,exit.y-38,76,76);ctx.strokeStyle=generator.active?'#a4ae8e':'#555';ctx.strokeRect(exit.x-38,exit.y-38,76,76);
+ // trees (after structures, before characters)
+ for(const tr of trees){ctx.save();ctx.translate(tr.x,tr.y);ctx.rotate(tr.lean);ctx.fillStyle='#090a08';ctx.beginPath();ctx.moveTo(-28*tr.s,18*tr.s);ctx.lineTo(-12*tr.s,-10*tr.s);ctx.lineTo(-22*tr.s,-28*tr.s);ctx.lineTo(-4*tr.s,-18*tr.s);ctx.lineTo(3*tr.s,-55*tr.s);ctx.lineTo(13*tr.s,-20*tr.s);ctx.lineTo(27*tr.s,-35*tr.s);ctx.lineTo(18*tr.s,-8*tr.s);ctx.lineTo(32*tr.s,20*tr.s);ctx.fill();ctx.fillStyle='#25271f';ctx.fillRect(-3*tr.s,10*tr.s,6*tr.s,18*tr.s);ctx.restore()}
+ // monster
+ if(monster.active&&!generator.active){ctx.save();ctx.translate(monster.x,monster.y);ctx.rotate(Math.atan2(player.y-monster.y,player.x-monster.x));ctx.fillStyle='#090a09';ctx.beginPath();ctx.moveTo(-18,-12);ctx.quadraticCurveTo(-4,-22,12,-8);ctx.lineTo(24,0);ctx.lineTo(10,11);ctx.quadraticCurveTo(-6,24,-18,10);ctx.fill();ctx.fillRect(-12,-30,6,22);ctx.fillRect(5,-32,6,24);ctx.fillStyle='#b8b09a';ctx.beginPath();ctx.arc(8,-3,2,0,7);ctx.fill();ctx.restore()}
+ // player
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle='#171b18';ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9a9a83';ctx.beginPath();ctx.arc(6,-5,3,0,7);ctx.fill();ctx.restore();
+ // flashlight cone
+ ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(player.x,player.y);ctx.rotate(player.angle);let beam=ctx.createRadialGradient(35,0,10,35,0,300);beam.addColorStop(0,'rgba(235,222,176,.24)');beam.addColorStop(.55,'rgba(190,191,150,.08)');beam.addColorStop(1,'rgba(150,160,130,0)');ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(8,-12);ctx.lineTo(300,-105);ctx.lineTo(300,105);ctx.lineTo(8,12);ctx.closePath();ctx.fill();ctx.restore();
+ ctx.restore();
+ // vignette
+ let v=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.7,'rgba(0,0,0,.15)');v.addColorStop(1,'rgba(0,0,0,.75)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+function loop(now){let dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.getElementById('start').onclick=()=>{if(dead||won){location.reload();return}started=true;document.getElementById('screen').classList.add('hidden')};
+// touch joystick
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');let touchId=null;
+stick.addEventListener('touchstart',e=>{touchId=e.changedTouches[0].identifier},{passive:true});stick.addEventListener('touchmove',e=>{e.preventDefault();let r=stick.getBoundingClientRect(),p=[...e.changedTouches].find(x=>x.identifier===touchId);if(!p)return;let dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),m=Math.min(l,38);dx=dx/l*m||0;dy=dy/l*m||0;knob.style.transform=`translate(${dx}px,${dy}px)`;keys.d=dx>12;keys.a=dx<-12;keys.s=dy>12;keys.w=dy<-12},{passive:false});function resetStick(){touchId=null;knob.style.transform='';keys.a=keys.d=keys.w=keys.s=false}stick.addEventListener('touchend',resetStick);stick.addEventListener('touchcancel',resetStick);document.getElementById('action').addEventListener('touchstart',e=>{e.preventDefault();interact()},{passive:false});
+</script>
+</body>
+</html>
