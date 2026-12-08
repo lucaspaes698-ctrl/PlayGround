@@ -1,142 +1,168 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>O Sinal da Fazenda</title>
-  <link rel="icon" href="data:," />
-  <style>
-    :root { --blood:#ad1f16; --amber:#d7ad65; --ink:#090909; }
-    * { box-sizing:border-box; }
-    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#080908; }
-    canvas { display:block; width:100%; height:100%; }
-    #grain { position:fixed; inset:-50%; z-index:3; pointer-events:none; opacity:.16; mix-blend-mode:overlay;
-      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-      animation:grain .16s steps(2) infinite; }
-    @keyframes grain { 0%{transform:translate(0)} 25%{transform:translate(3%, -4%)} 50%{transform:translate(-5%,2%)} 75%{transform:translate(4%,5%)} 100%{transform:translate(-2,-3%)} }
-    #hud { position:fixed; inset:0; z-index:5; pointer-events:none; color:#ddd4b8; font-family:'Courier New',Courier,monospace; text-shadow:0 2px 3px #000; }
-    #top { position:absolute; left:24px; right:24px; top:18px; display:flex; justify-content:space-between; align-items:flex-start; }
-    #objective { max-width:min(420px,58vw); }
-    #objectiveLabel { font-size:11px; letter-spacing:3px; color:#9d9b8d; }
-    #objectiveText { margin-top:5px; font-size:17px; }
-    #collect { display:flex; gap:7px; }
-    .fuel { width:19px; height:32px; border:1px solid #aaa48f; border-radius:2px 2px 5px 5px; background:rgba(10,10,9,.7); position:relative; box-shadow:0 3px 10px #000; }
-    .fuel:before { content:''; position:absolute; width:7px; height:5px; left:5px; top:-6px; background:#aaa48f; }
-    .fuel.on { background:linear-gradient(#df9d3a,#8c321f); box-shadow:0 0 12px rgba(224,103,45,.7); }
-    #bottom { position:absolute; left:24px; bottom:20px; display:flex; align-items:flex-end; gap:12px; }
-    #battery { width:170px; }
-    .small { font-size:10px; letter-spacing:2px; color:#999887; }
-    #powerTrack { height:7px; margin-top:5px; border:1px solid #777565; background:#151612; }
-    #power { height:100%; width:100%; background:#aab7a0; transition:width .2s, background .2s; }
-    #prompt { position:absolute; left:50%; bottom:90px; transform:translateX(-50%); padding:8px 14px; background:rgba(7,8,7,.78); border:1px solid rgba(208,191,153,.35); font-size:15px; opacity:0; transition:.15s; }
-    #prompt.show { opacity:1; }
-    #screen { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%,rgba(40,42,35,.35),rgba(3,4,3,.96) 65%),#080908; transition:opacity .8s; }
-    #screen.hidden { opacity:0; pointer-events:none; }
-    .panel { width:min(680px,calc(100% - 40px)); text-align:center; }
-    h1 { margin:0; color:#a72b20; font-family:Impact,'Arial Black',sans-serif; font-size:clamp(56px,10vw,96px); line-height:.86; letter-spacing:4px; text-shadow:0 5px 20px #000,0 0 30px rgba(150,20,12,.25); }
-    .subtitle { margin:18px 0 28px; color:#aaa58f; font-family:'Courier New',Courier,monospace; font-size:14px; letter-spacing:5px; }
-    .story { max-width:500px; margin:0 auto 30px; color:#b3ae9a; font-family:'Courier New',Courier,monospace; font-size:15px; line-height:1.7; }
-    button { pointer-events:auto; border:1px solid #716e60; background:rgba(20,21,17,.9); color:#d3cbb1; font-family:'Courier New',Courier,monospace; font-size:16px; letter-spacing:2px; padding:14px 22px; cursor:pointer; box-shadow:0 8px 30px #000; }
-    button:hover { border-color:#ad3025; color:#fff; }
-    #controls { margin-top:20px; color:#777768; font-size:11px; letter-spacing:1px; }
-    #danger { position:fixed; inset:0; z-index:4; pointer-events:none; opacity:0; background:radial-gradient(circle,transparent 35%,rgba(138,10,7,.8) 100%); mix-blend-mode:multiply; transition:opacity .25s; }
-    #mobile { display:none; position:fixed; z-index:8; inset:0; pointer-events:none; }
-    #stick { position:absolute; left:24px; bottom:30px; width:112px; height:112px; border:1px solid rgba(210,200,170,.18); border-radius:50%; background:rgba(20,20,17,.18); pointer-events:auto; }
-    #knob { position:absolute; width:48px; height:48px; left:31px; top:31px; border-radius:50%; border:1px solid rgba(220,210,180,.25); background:rgba(160,150,120,.12); }
-    #action { position:absolute; right:25px; bottom:38px; width:82px; height:82px; border-radius:50%; pointer-events:auto; font-size:13px; }
-    @media(max-width:800px),(pointer:coarse) { #mobile{display:block} #bottom{bottom:145px} #battery{width:120px} #top{top:10px;left:12px;right:12px} #prompt{bottom:140px} #controls{display:none} }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>O Sinal da Fazenda — 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#060807;color:#ddd8c7;font-family:'Courier New',monospace}canvas{display:block}
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none;text-shadow:0 2px 4px #000}
+#top{position:absolute;left:22px;right:22px;top:16px;display:flex;justify-content:space-between}#label{font-size:10px;letter-spacing:4px;color:#99998a}#objective{margin-top:7px;font-size:16px}.fuels{display:flex;gap:7px}.fuel{width:17px;height:31px;border:1px solid #9e9b87;border-radius:2px 2px 5px 5px;background:#111}.fuel.on{background:linear-gradient(#e3a35a,#82291e);box-shadow:0 0 13px #b84d32}
+#bottom{position:absolute;left:22px;bottom:20px}.small{font-size:10px;letter-spacing:3px;color:#99998a}#track{width:160px;height:7px;margin-top:5px;border:1px solid #777565;background:#111}#power{height:100%;background:#bcc5a8}
+#prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:9px 15px;border:1px solid #777;opacity:0;transition:.15s;background:rgba(5,7,6,.85)}#prompt.show{opacity:1}
+#danger{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle,transparent 35%,rgba(130,8,5,.85));opacity:0}
+#screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(40,43,36,.55),rgba(3,5,4,.97) 68%);transition:opacity .8s}#screen.hidden{opacity:0;pointer-events:none}.panel{text-align:center;width:min(680px,calc(100% - 36px))}h1{margin:0;font-family:Impact,'Arial Black',sans-serif;font-size:clamp(60px,10vw,105px);line-height:.78;letter-spacing:3px;color:#9e2a20;text-shadow:0 5px 22px #000}#subtitle{margin:24px 0;font-size:12px;letter-spacing:5px;color:#aaa78f}.story{max-width:510px;margin:0 auto 28px;line-height:1.8;color:#bbb69f;font-size:14px}button{pointer-events:auto;border:1px solid #77745f;background:#181915;color:#ddd6bd;font-family:inherit;font-size:14px;letter-spacing:2px;padding:14px 22px;cursor:pointer}button:hover{border-color:#ad3025;color:#fff}#controls{margin-top:18px;font-size:10px;color:#777768}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border:1px solid rgba(255,255,230,.75);border-radius:50%}
+#mobile{display:none;position:fixed;z-index:8;inset:0;pointer-events:none}#stick{position:absolute;left:24px;bottom:28px;width:112px;height:112px;border:1px solid rgba(220,210,180,.18);border-radius:50%;pointer-events:auto;background:rgba(10,12,10,.25)}#knob{position:absolute;width:48px;height:48px;left:31px;top:31px;border-radius:50%;border:1px solid rgba(220,210,180,.25);background:rgba(160,150,120,.12)}#action{position:absolute;right:24px;bottom:35px;width:82px;height:82px;border-radius:50%;pointer-events:auto}
+@media(max-width:800px),(pointer:coarse){#mobile{display:block}#bottom{bottom:150px}#track{width:120px}#prompt{bottom:145px}#controls{display:none}}
+</style>
 </head>
 <body>
-  <canvas id="game"></canvas><div id="grain"></div><div id="danger"></div>
-  <div id="hud">
-    <div id="top"><div id="objective"><div id="objectiveLabel">OBJETIVO</div><div id="objectiveText">Encontrar os galões de combustível</div></div><div id="collect"><div class="fuel" id="f0"></div><div class="fuel" id="f1"></div><div class="fuel" id="f2"></div></div></div>
-    <div id="bottom"><div id="battery"><div class="small">FÔLEGO</div><div id="powerTrack"><div id="power"></div></div></div></div>
-    <div id="prompt"></div>
-  </div>
-  <div id="screen"><div class="panel"><h1>O Sinal da<br>Fazenda</h1><div class="subtitle">ALGUÉM TELEFONA ÀS 3:17</div><p class="story">A velha fazenda ficou silenciosa há dez anos. Seu irmão ligou de lá ontem à noite.<br>Encontre três galões de combustível, ligue o gerador e saia antes que o campo te encontre.</p><button id="start">ENTRAR NA FAZENDA</button><div id="controls">WASD ou setas para mover · SHIFT para correr · E para interagir</div></div></div>
-  <div id="mobile"><div id="stick"><div id="knob"></div></div><button id="action">USAR</button></div>
-<script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let W,H,DPR;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)} addEventListener('resize',resize);resize();
-const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let started=false,won=false,dead=false,last=0,t=0;
-const world={w:1600,h:1200};
-const player={x:800,y:980,r:13,angle:-Math.PI/2,speed:145,power:100};
-const fuel=[{x:390,y:330,g:false},{x:1230,y:300,g:false},{x:1180,y:930,g:false}];
-const generator={x:800,y:190,r:38,active:false};
-const exit={x:800,y:1080,r:42};
-const monster={x:180,y:180,r:28,active:false,seen:false};
-const structures=[
- {x:610,y:170,w:380,h:220,type:'house'}, {x:80,y:480,w:280,h:180,type:'barn'}, {x:1280,y:500,w:180,h:150,type:'shed'},
- {x:520,y:620,w:120,h:90,type:'silo'}, {x:980,y:620,w:120,h:90,type:'silo'}
-];
-const poles=[];for(let x=250;x<1450;x+=200)poles.push({x,y:760+rnd(-30,30)});
-const trees=[];for(let i=0;i<105;i++){let x=rnd(20,1580),y=rnd(20,1180);if(Math.hypot(x-800,y-980)<140||Math.hypot(x-800,y-190)<180||structures.some(s=>x>s.x-35&&x<s.x+s.w+35&&y>s.y-35&&y<s.y+s.h+35))i--;else trees.push({x,y,s:rnd(.8,1.5),lean:rnd(-.2,.2)})}
-const keys={};
-addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault()});
+<div id="screen"><div class="panel"><h1>O SINAL<br>DA FAZENDA</h1><div id="subtitle">ALGUÉM TELEFONA ÀS 3:17</div><p class="story">A fazenda voltou a funcionar depois de dez anos vazia. Seu irmão ligou de lá ontem à noite.<br>Encontre três galões, reative o gerador e saia antes que o campo te encontre.</p><button id="start">ENTRAR NA FAZENDA</button><div id="controls">WASD para mover · MOUSE para olhar · SHIFT correr · E interagir</div></div></div>
+<div id="hud"><div id="top"><div><div id="label">OBJETIVO</div><div id="objective">Encontrar os galões de combustível</div></div><div class="fuels"><div class="fuel"></div><div class="fuel"></div><div class="fuel"></div></div></div><div id="bottom"><div class="small">FÔLEGO</div><div id="track"><div id="power"></div></div></div><div id="prompt"></div><div id="cross"></div></div><div id="danger"></div>
+<div id="mobile"><div id="stick"><div id="knob"></div></div><button id="action">USAR</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080c0b);scene.fog=new THREE.FogExp2(0x090d0b,.018);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);camera.position.set(0,2.1,26);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+
+const mat=(c,rough=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220,40,40),mat(0x25291f));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// subtle terrain variation
+const pos=ground.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);pos.setZ(i,Math.sin(x*.12)*Math.cos(y*.1)*.12)}ground.geometry.computeVertexNormals();
+
+const hemi=new THREE.HemisphereLight(0x718180,0x15180f,.42);scene.add(hemi);
+const moon=new THREE.DirectionalLight(0xadc1bd,1.15);moon.position.set(-35,55,-20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-70;moon.shadow.camera.right=70;moon.shadow.camera.top=70;moon.shadow.camera.bottom=-70;scene.add(moon);
+
+const flashlight=new THREE.SpotLight(0xffedbd,18,38,Math.PI/7,0.38,1.15);flashlight.position.copy(camera.position);flashlight.target.position.set(0,0,-10);flashlight.castShadow=true;flashlight.shadow.mapSize.set(1024,1024);scene.add(flashlight,flashlight.target);
+
+function box(w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cyl(rt,rb,h,segments,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+
+// road and mud tracks
+box(10,.04,220,mat(0x30302a),0,.025,0).receiveShadow=true;
+box(1,.06,220,mat(0x24251f),-3,.05,0);box(1,.06,220,mat(0x24251f),3,.05,0);
+
+// detailed farmhouse
+const house=new THREE.Group();house.position.set(-30,0,-24);scene.add(house);
+function hbox(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;house.add(o);return o}
+const siding=mat(0x302f27),wood=mat(0x514635),roof=mat(0x241f1a);
+hbox(18,10,14,siding,0,5,0);hbox(20,1.2,16,wood,0,10.2,0);
+const roofL=hbox(21,1,11,roof,0,12,-3);roofL.rotation.x=-.55;const roofR=hbox(21,1,11,roof,0,12,3);roofR.rotation.x=.55;
+for(let x=-7;x<=7;x+=2){hbox(.12,9,.13,wood,x,5,7.05)}
+for(let z=-5;z<=5;z+=3.3)hbox(18,.1,.12,wood,0,4,z);
+hbox(4,7,.25,wood,0,3.5,7.15);hbox(.18,7,.18,wood,-2,3.5,7.28);hbox(.18,7,.18,wood,2,3.5,7.28);hbox(3.7,.15,.18,wood,0,6.2,7.3);
+for(const x of [-6,6]){hbox(3,3,.25,mat(0x111b17),x,6,7.2);hbox(.25,3,.3,wood,x,6,7.35);hbox(3,.15,.3,wood,x,6,7.38)}
+// porch
+box(22,.35,5,wood,-30,.4,-14);
+for(const x of [-38,-22])cyl(.35,.35,4,8,wood,x,2,-15);
+
+// barn
+const barn=new THREE.Group();barn.position.set(32,0,-18);scene.add(barn);
+const rbarn=mat(0x6b3024),darkwood=mat(0x4b2520);
+function bbox(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;barn.add(o);return o}
+bbox(18,12,18,rbarn,0,6,0);
+const br=hbox;
+for(let x=-8;x<=8;x+=3)bbox(.18,11,.15,darkwood,x,6,9.05);
+bbox(7,9,.25,darkwood,0,4.5,9.12);bbox(.18,9,.3,darkwood,-3.5,4.5,9.28);bbox(.18,9,.3,darkwood,3.5,4.5,9.28);
+const roofA=new THREE.Mesh(new THREE.CylinderGeometry(12.8,12.8,20,3,1,false,0,Math.PI),roof);roofA.rotation.z=Math.PI/2;roofA.rotation.y=Math.PI/2;roofA.position.set(0,13,0);roofA.castShadow=true;barn.add(roofA);
+
+// silo
+const siloMat=mat(0x6c7165,.55);cyl(5,5,16,20,siloMat,54,8,-5);const dome=new THREE.Mesh(new THREE.SphereGeometry(5,20,10,0,Math.PI*2,0,Math.PI/2),siloMat);dome.position.set(54,16,-5);dome.castShadow=true;scene.add(dome);
+for(let y=3;y<16;y+=3)cyl(5.05,5.05,.08,20,mat(0x454940),54,y,-5);
+
+// generator shed
+box(7,5,7,mat(0x34372f),-1,2.5,-44);box(7.2,.5,7.2,mat(0x1d201b),-1,5.1,-44);
+const generator=new THREE.Group();generator.position.set(-1,1,-39);scene.add(generator);
+const genBody=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.5,2.8),mat(0x555a49));genBody.position.y=1.25;genBody.castShadow=true;generator.add(genBody);const genPanel=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.2,.08),mat(0x161813));genPanel.position.set(0,1.5,1.44);generator.add(genPanel);
+
+// fences
+const postMat=mat(0x4a4232),railMat=mat(0x5e553f);
+function fenceLine(x1,z1,x2,z2,posts=12){const dx=(x2-x1)/posts,dz=(z2-z1)/posts;for(let i=0;i<=posts;i++){const x=x1+dx*i,z=z1+dz*i;cyl(.14,.17,2.4,6,postMat,x,1.2,z)}for(const y of [1,1.9]){const len=Math.hypot(x2-x1,z2-z1);const rail=new THREE.Mesh(new THREE.BoxGeometry(len,.12,.12),railMat);rail.position.set((x1+x2)/2,y,(z1+z2)/2);rail.rotation.y=-Math.atan2(z2-z1,x2-x1);rail.castShadow=true;scene.add(rail)}}
+fenceLine(-75,-42,-18,-42,11);fenceLine(-75,42,-18,42,11);fenceLine(18,-42,76,-42,11);fenceLine(18,42,76,42,11);
+
+// windmill
+const wm=new THREE.Group();wm.position.set(-55,0,23);scene.add(wm);cyl(.12,.35,16,8,wood,-55,8,23);const rotor=new THREE.Mesh(new THREE.SphereGeometry(.7,12,8),mat(0x62635a));rotor.position.set(-55,15,23);wm.add(rotor);for(let i=0;i<12;i++){const b=box(.08,5,.12,mat(0x777569),-55+Math.sin(i*Math.PI/6)*3,15+Math.cos(i*Math.PI/6)*3,23);b.rotation.z=i*Math.PI/6}
+
+// crops / rows
+for(let row=-2;row<3;row++){for(let i=-8;i<9;i++){const x=12+i*2.6,z=13+row*5.2;if(Math.abs(x)>95||Math.abs(z)>95)continue;const stalk=new THREE.Mesh(new THREE.ConeGeometry(.45,.9,5),mat(0x5c6434));stalk.position.set(x,.45,z);stalk.castShadow=true;scene.add(stalk)}}
+
+// trees and rocks
+for(let i=0;i<75;i++){const angle=Math.random()*Math.PI*2,r=60+Math.random()*45,x=Math.cos(angle)*r,z=Math.sin(angle)*r;if(Math.abs(x)<12&&z>25)continue;const trunk=cyl(.35,.55,4+Math.random()*3,7,mat(0x3c3325),x,2,z);const crown=cyl(0,2.8,5.5,7,mat(0x1d291c),x,5.5,z)}
+const rockMat=mat(0x51544a,.95);for(let i=0;i<28;i++){const x=(Math.random()<.5?-1:1)*(35+Math.random()*55),z=-75+Math.random()*150;const r=.4+Math.random()*1.2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),rockMat);rock.position.set(x,r*.6,z);rock.scale.y=.55;rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock)}
+
+// telephone poles and wires
+for(const z of [-55,-20,15,50]){cyl(.18,.25,7,8,mat(0x45392b),-45,3.5,z);box(4,.16,.16,mat(0x45392b),-45,6.8,z)}
+
+// fuel cans
+const fuelPos=[[-48,0,-30],[48,0,12],[18,0,-48]];const fuels=[];for(const p of fuelPos){const g=new THREE.Group();g.position.set(p[0],.4,p[2]);const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,1.1),mat(0x74301f));body.castShadow=true;g.add(body);const cap=new THREE.Mesh(new THREE.BoxGeometry(.7,.35,.7),mat(0x8b4a32));cap.position.y=1.45;g.add(cap);const handle=new THREE.Mesh(new THREE.TorusGeometry(.65,.09,6,12,Math.PI),mat(0x8b4a32));handle.position.set(0,1.55,0);handle.rotation.z=Math.PI;g.add(handle);scene.add(g);fuels.push({mesh:g,collected:false})}
+
+// monster
+const monster=new THREE.Group();monster.position.set(-64,0,58);scene.add(monster);const fur=mat(0x080909,.65);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(1.3,3.2,5,8),fur);torso.position.y=3.2;torso.scale.set(.9,1,1);torso.castShadow=true;monster.add(torso);for(const x of [-.9,.9]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.28,3.8,4,6),fur);arm.position.set(x,2.8,.1);arm.rotation.z=x*.12;arm.castShadow=true;monster.add(arm);const claw=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,5),mat(0xb4ad94));claw.position.set(x*1.15,.75,.2);claw.rotation.z=x*.3;monster.add(claw)}for(const x of [-.55,.55]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xe3c98f}));eye.position.set(x,4.05,.95);monster.add(eye)}
+
+// player state
+let started=false,dead=false,won=false,yaw=0,pitch=-.04,stamina=100,t=0,last=performance.now();const keys={};
+const player={x:0,z:26};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLower()))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-const shake={v:0};
-function canMove(x,y,r=13){if(x<r||y<r||x>world.w-r||y>world.h-r)return false;for(const s of structures){let pad=s.type==='house'?20:10;if(x+r>s.x-pad&&x-r<s.x+s.w+pad&&y+r>s.y-pad&&y-r<s.y+s.h+pad)return false}return true}
-function update(dt){
- if(!started||dead||won)return;t+=dt;
- let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
- if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;let running=keys.shift&&player.power>3;let sp=running?230:145;player.power-=running?dt*8:0;player.power=clamp(player.power,0,100);let nx=player.x+dx*sp*dt,ny=player.y+dy*sp*dt;if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;player.angle=Math.atan2(dy,dx)}
- else player.power=clamp(player.power+dt*2,0,100);
- let count=fuel.filter(f=>f.g).length;
- if(!generator.active)monster.active=count>=1;
- if(monster.active&&!generator.active){let mdx=player.x-monster.x,mdy=player.y-monster.y,ml=Math.hypot(mdx,mdy);if(ml>1){let ms=42+(count*18)+Math.min(t*0.8,30);monster.x+=mdx/ml*ms*dt;monster.y+=mdy/ml*ms*dt}if(ml<42){dead=true;document.getElementById('screen').classList.remove('hidden');document.querySelector('#screen h1').innerHTML='VOCÊ FOI<br>ENCONTRADO';document.querySelector('.subtitle').textContent='A FAZENDA NÃO TE DEVOLVE';document.querySelector('.story').textContent='À 3:17, o telefone tocou outra vez.';document.querySelector('#start').textContent='TENTAR NOVAMENTE';}}
- let prompt='';let near=null;
- for(const f of fuel){if(!f.g&&Math.hypot(player.x-f.x,player.y-f.y)<55){prompt='[ E ] PEGAR GALÃO';near=f}}
- if(!near&&Math.hypot(player.x-generator.x,player.y-generator.y)<65&&!generator.active){prompt='[ E ] LIGAR GERADOR'}
- if(!near&&generator.active&&Math.hypot(player.x-exit.x,player.y-exit.y)<65){prompt='[ E ] SAIR';near=exit}
- let pe=document.getElementById('prompt');pe.textContent=prompt;pe.classList.toggle('show',!!prompt);window.near=near;
- document.querySelectorAll('.fuel').forEach((el,i)=>el.classList.toggle('on',fuel[i].g));
- document.getElementById('objectiveText').textContent=generator.active?'Voltar para a estrada':(count===0?'Encontrar os galões de combustível':`Ligar o gerador — ${count}/3 galões`);
- document.getElementById('power').style.width=player.power+'%';document.getElementById('power').style.background=player.power<25?'#8c281f':'#aab7a0';
- let dist=Math.hypot(player.x-monster.x,player.y-monster.y),danger=clamp(1-dist/480,0,.85);document.getElementById('danger').style.opacity=monster.active?danger:0;shake.v*=.9;if(danger>.45)shake.v=danger*.8;
+
+// desktop pointer lock / look
+renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch-=e.movementY*.0018;pitch=Math.max(-.75,Math.min(.55,pitch))}});
+
+let touch={id:null,x:0,y:0,look:false};const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+stick.addEventListener('touchstart',e=>{touch.id=e.changedTouches[0].identifier},{passive:true});stick.addEventListener('touchmove',e=>{e.preventDefault();const p=[...e.changedTouches].find(q=>q.identifier===touch.id);if(!p)return;const r=stick.getBoundingClientRect(),dx=p.clientX-(r.left+56),dy=p.clientY-(r.top+56),l=Math.hypot(dx,dy),m=Math.min(l,38),x=l?dx/l*m:0,y=l?dy/l*m:0;knob.style.transform=`translate(${x}px,${y}px)`;touch.x=x/38;touch.y=y/38},{passive:false});function stickEnd(){touch.id=null;touch.x=touch.y=0;knob.style.transform=''}stick.addEventListener('touchend',stickEnd);stick.addEventListener('touchcancel',stickEnd);
+renderer.domElement.addEventListener('touchstart',e=>{if(e.target===renderer.domElement&&e.touches.length){const p=e.touches[0];touch.lastX=p.clientX;touch.lastY=p.clientY;touch.look=true}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(touch.look){const p=e.touches[0];yaw-=(p.clientX-touch.lastX)*.004;pitch-=(p.clientY-touch.lastY)*.003;pitch=Math.max(-.75,Math.min(.55,pitch));touch.lastX=p.clientX;touch.lastY=p.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>touch.look=false);
+document.getElementById('action').addEventListener('touchstart',e=>{e.preventDefault();interact()},{passive:false});
+
+function collision(x,z){if(Math.abs(x)>102||Math.abs(z)>102)return true;if(x>-39&&x< -21&&z>-32&&z<-16)return true;if(x>23&&x<41&&z>-27&&z<-9)return true;if(x>49&&x<59&&z>-10&&z<0)return true;if(x> -5&&x<3&&z>-48&&z<-40)return true;return false}
+function interact(){
+ if(!started||dead||won)return;
+ for(const f of fuels){
+  if(!f.collected&&f.mesh.position.distanceTo(new THREE.Vector3(player.x,0,player.z))<4){
+   f.collected=true;f.mesh.visible=false;return;
+  }
+ }
+ if(Math.hypot(player.x-generator.position.x,player.z-generator.position.z)<5&&fuels.filter(f=>f.collected).length===3){
+  generatorActive=true;
+ }
+ if(generatorActive&&Math.hypot(player.x-exitPos.x,player.z-exitPos.z)<6){
+  won=true;
+  showEnd('VOCÊ ESCAPOU','A FAZENDA FICOU PARA TRÁS','O gerador falhou às suas costas. O telefone começou a tocar de novo. Você não respondeu.','JOGAR NOVAMENTE');
+ }
 }
-function interact(){if(!started||dead||won)return;if(window.near&&window.near.g===false){window.near.g=true;if(fuel.every(f=>f.g))document.getElementById('objectiveText').textContent='Levando os galões ao gerador'}else if(window.near===exit&&generator.active){won=true;document.getElementById('screen').classList.remove('hidden');document.querySelector('#screen h1').innerHTML='VOCÊ<br>ESCAPOU';document.querySelector('.subtitle').textContent='POR ENQUANTO';document.querySelector('.story').textContent='Atrás de você, as luzes da fazenda apagam. O telefone toca antes de você sair da estrada.';document.querySelector('#start').textContent='JOGAR NOVAMENTE'}else if(Math.hypot(player.x-generator.x,player.y-generator.y)<65&&!generator.active){if(fuel.every(f=>f.g)){generator.active=true;monster.active=false;document.getElementById('objectiveText').textContent='Voltar para a estrada'}else {document.getElementById('objectiveText').textContent=`Faltam ${3-fuel.filter(f=>f.g).length} galões`;}}}
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')interact()});
-function worldTo(x,y){let sx=W/2-(player.x-W/2);return {x:x+sx,y:y}} // unused
-function draw(){ctx.save();ctx.clearRect(0,0,W,H);let camX=clamp(player.x-W/2,0,Math.max(0,world.w-W)),camY=clamp(player.y-H/2,0,Math.max(0,world.h-H));let sx=rnd(-shake.v,shake.v),sy=rnd(-shake.v,shake.v);ctx.translate(-camX+sx,-camY+sy);
- // ground
- let g=ctx.createRadialGradient(player.x,player.y,50,player.x,player.y,760);g.addColorStop(0,'#272a21');g.addColorStop(.55,'#171914');g.addColorStop(1,'#0d0f0d');ctx.fillStyle=g;ctx.fillRect(0,0,world.w,world.h);
- ctx.globalAlpha=.18;ctx.strokeStyle='#6f7357';ctx.lineWidth=1;for(let x=0;x<world.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}for(let y=0;y<world.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}ctx.globalAlpha=1;
- // road
- ctx.fillStyle='#25251f';ctx.beginPath();ctx.moveTo(730,1200);ctx.bezierCurveTo(760,920,710,700,760,440);ctx.bezierCurveTo(780,300,765,200,800,0);ctx.lineTo(850,0);ctx.bezierCurveTo(830,250,820,500,790,700);ctx.bezierCurveTo(760,900,790,1050,780,1200);ctx.fill();
- // fence
- ctx.strokeStyle='#4c4232';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,420);ctx.lineTo(520,420);ctx.lineTo(520,250);ctx.moveTo(1080,420);ctx.lineTo(1600,420);ctx.lineTo(1600,250);ctx.stroke();ctx.lineWidth=3;for(let x=20;x<520;x+=55){ctx.beginPath();ctx.moveTo(x,420);ctx.lineTo(x,390);ctx.stroke()}for(let x=1100;x<1600;x+=55){ctx.beginPath();ctx.moveTo(x,420);ctx.lineTo(x,390);ctx.stroke()} 
- // structures
- for(const s of structures){ctx.fillStyle='#171711';ctx.fillRect(s.x,s.y,s.w,s.h);ctx.strokeStyle='#4b4637';ctx.lineWidth=3;ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.fillStyle='#242419';for(let y=s.y+8;y<s.y+s.h;y+=24){ctx.fillRect(s.x+5,y,s.w-10,5)}if(s.type==='house'||s.type==='barn'){ctx.fillStyle='#171711';ctx.beginPath();ctx.moveTo(s.x-25,s.y);ctx.lineTo(s.x+s.w/2,s.y-75);ctx.lineTo(s.x+s.w+25,s.y);ctx.fill();ctx.fillStyle='#090a08';ctx.fillRect(s.x+s.w/2-20,s.y+45,40,75)}}
- // silo
- ctx.fillStyle='#33382d';for(const s of structures.filter(v=>v.type==='silo')){ctx.beginPath();ctx.ellipse(s.x+s.w/2,s.y+s.h/2,s.w/2,s.h/2,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#55594a';ctx.stroke()}
- // poles
- for(const p of poles){ctx.fillStyle='#3c382c';ctx.fillRect(p.x-4,p.y-55,8,55);ctx.fillStyle='#171711';ctx.fillRect(p.x-18,p.y-58,36,6)}
- // generator
- ctx.fillStyle=generator.active?'#4a4e3c':'#252820';ctx.fillRect(generator.x-34,generator.y-22,68,44);ctx.strokeStyle='#77745f';ctx.strokeRect(generator.x-34,generator.y-22,68,44);ctx.fillStyle=generator.active?'#d6a04b':'#10110e';ctx.fillRect(generator.x-9,generator.y-14,18,28);if(generator.active){ctx.globalAlpha=.15+Math.sin(t*8)*.08;ctx.fillStyle='#f1ca7d';ctx.beginPath();ctx.arc(generator.x,generator.y,90,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
- // fuel
- for(const f of fuel){if(!f.g){ctx.fillStyle='#762b20';ctx.fillRect(f.x-13,f.y-20,26,40);ctx.strokeStyle='#a34732';ctx.strokeRect(f.x-13,f.y-20,26,40);ctx.fillStyle='#b84d38';ctx.fillRect(f.x-7,f.y-27,14,8);ctx.beginPath();ctx.arc(f.x,f.y,34+Math.sin(t*3)*3,0,Math.PI*2);ctx.fillStyle='rgba(178,122,62,.08)';ctx.fill()}}
- // exit
- ctx.fillStyle=generator.active?'#647056':'#22231d';ctx.fillRect(exit.x-38,exit.y-38,76,76);ctx.strokeStyle=generator.active?'#a4ae8e':'#555';ctx.strokeRect(exit.x-38,exit.y-38,76,76);
- // trees (after structures, before characters)
- for(const tr of trees){ctx.save();ctx.translate(tr.x,tr.y);ctx.rotate(tr.lean);ctx.fillStyle='#090a08';ctx.beginPath();ctx.moveTo(-28*tr.s,18*tr.s);ctx.lineTo(-12*tr.s,-10*tr.s);ctx.lineTo(-22*tr.s,-28*tr.s);ctx.lineTo(-4*tr.s,-18*tr.s);ctx.lineTo(3*tr.s,-55*tr.s);ctx.lineTo(13*tr.s,-20*tr.s);ctx.lineTo(27*tr.s,-35*tr.s);ctx.lineTo(18*tr.s,-8*tr.s);ctx.lineTo(32*tr.s,20*tr.s);ctx.fill();ctx.fillStyle='#25271f';ctx.fillRect(-3*tr.s,10*tr.s,6*tr.s,18*tr.s);ctx.restore()}
- // monster
- if(monster.active&&!generator.active){ctx.save();ctx.translate(monster.x,monster.y);ctx.rotate(Math.atan2(player.y-monster.y,player.x-monster.x));ctx.fillStyle='#090a09';ctx.beginPath();ctx.moveTo(-18,-12);ctx.quadraticCurveTo(-4,-22,12,-8);ctx.lineTo(24,0);ctx.lineTo(10,11);ctx.quadraticCurveTo(-6,24,-18,10);ctx.fill();ctx.fillRect(-12,-30,6,22);ctx.fillRect(5,-32,6,24);ctx.fillStyle='#b8b09a';ctx.beginPath();ctx.arc(8,-3,2,0,7);ctx.fill();ctx.restore()}
- // player
- ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle='#171b18';ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9a9a83';ctx.beginPath();ctx.arc(6,-5,3,0,7);ctx.fill();ctx.restore();
- // flashlight cone
- ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(player.x,player.y);ctx.rotate(player.angle);let beam=ctx.createRadialGradient(35,0,10,35,0,300);beam.addColorStop(0,'rgba(235,222,176,.24)');beam.addColorStop(.55,'rgba(190,191,150,.08)');beam.addColorStop(1,'rgba(150,160,130,0)');ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(8,-12);ctx.lineTo(300,-105);ctx.lineTo(300,105);ctx.lineTo(8,12);ctx.closePath();ctx.fill();ctx.restore();
- ctx.restore();
- // vignette
- let v=ctx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.72);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.7,'rgba(0,0,0,.15)');v.addColorStop(1,'rgba(0,0,0,.75)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+let generatorActive=false;
+const exitPos=new THREE.Vector3(0,0,78);
+
+function resetGame(){
+ player.x=0;player.z=26;stamina=100;yaw=0;pitch=-.04;generatorActive=false;dead=false;won=false;started=true;
+ fuels.forEach(f=>{f.collected=false;f.mesh.visible=true});
+ monster.position.set(-64,0,58);monster.visible=true;genPanelGlow.intensity=0;
+ for(const key in keys)keys[key]=false;
+ document.getElementById('screen').classList.add('hidden');
+ document.querySelector('h1').innerHTML='O SINAL<br>DA FAZENDA';
+ document.getElementById('subtitle').textContent='ALGUÉM TELEFONA ÀS 3:17';
+ document.querySelector('.story').innerHTML='A fazenda voltou a funcionar depois de dez anos vazia. Seu irmão ligou de lá ontem à noite.<br>Encontre três galões, reative o gerador e saia antes que o campo te encontre.';
+ document.getElementById('start').textContent='ENTRAR NA FAZENDA';
+ if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();
 }
-function loop(now){let dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-document.getElementById('start').onclick=()=>{if(dead||won){location.reload();return}started=true;document.getElementById('screen').classList.add('hidden')};
-// touch joystick
-const stick=document.getElementById('stick'),knob=document.getElementById('knob');let touchId=null;
-stick.addEventListener('touchstart',e=>{touchId=e.changedTouches[0].identifier},{passive:true});stick.addEventListener('touchmove',e=>{e.preventDefault();let r=stick.getBoundingClientRect(),p=[...e.changedTouches].find(x=>x.identifier===touchId);if(!p)return;let dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),m=Math.min(l,38);dx=dx/l*m||0;dy=dy/l*m||0;knob.style.transform=`translate(${dx}px,${dy}px)`;keys.d=dx>12;keys.a=dx<-12;keys.s=dy>12;keys.w=dy<-12},{passive:false});function resetStick(){touchId=null;knob.style.transform='';keys.a=keys.d=keys.w=keys.s=false}stick.addEventListener('touchend',resetStick);stick.addEventListener('touchcancel',resetStick);document.getElementById('action').addEventListener('touchstart',e=>{e.preventDefault();interact()},{passive:false});
+document.getElementById('start').onclick=()=>{if(dead||won)resetGame();else{started=true;document.getElementById('screen').classList.add('hidden');if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()}};
+
+function update(dt){if(!started||dead||won)return;t+=dt;let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);fx+=touch.x;fz+=touch.y;if(fx||fz){const l=Math.hypot(fx,fz);fx/=l;fz/=l;const running=(keys.shift||stamina<100&&keys.shift)?true:false;const speed=running&&stamina>1?12:7;if(running)stamina=Math.max(0,stamina-dt*11);else stamina=Math.min(100,stamina+dt*6);const sx=(-Math.sin(yaw)*fx+Math.cos(yaw)*fz)*speed*dt,sz=(-Math.cos(yaw)*fx-Math.sin(yaw)*fz)*speed*dt;if(!collision(player.x+sx,player.z))player.x+=sx;if(!collision(player.x,player.z+sz))player.z+=sz}else stamina=Math.min(100,stamina+dt*5);
+ camera.position.set(player.x,2.1,player.z);camera.rotation.set(pitch,yaw,0,'YXZ');flashlight.position.copy(camera.position);flashlight.target.position.set(player.x-Math.sin(yaw)*10,2.1+pitch*6,player.z-Math.cos(yaw)*10);
+ const collected=fuels.filter(f=>f.collected).length;document.querySelectorAll('.fuel').forEach((e,i)=>e.classList.toggle('on',i<collected));document.getElementById('power').style.width=stamina+'%';document.getElementById('objective').textContent=generatorActive?'Voltar para a estrada':(collected===0?'Encontrar os galões de combustível':`Ligar o gerador — ${collected}/3 galões`);
+ let prompt='';if(!generatorActive&&collected===3&&Math.hypot(player.x-generator.position.x,player.z-generator.position.z)<5)prompt='[ E ] LIGAR GERADOR';else if(generatorActive&&Math.hypot(player.x-exitPos.x,player.z-exitPos.z)<6)prompt='[ E ] SAIR';else for(const f of fuels)if(!f.collected&&f.mesh.position.distanceTo(new THREE.Vector3(player.x,0,player.z))<4)prompt='[ E ] PEGAR GALÃO';const pe=document.getElementById('prompt');pe.textContent=prompt;pe.classList.toggle('show',!!prompt);
+ if(collected>0&&!generatorActive){const mdx=player.x-monster.position.x,mdz=player.z-monster.position.z,dist=Math.hypot(mdx,mdz);if(dist>2){const sp=2.7+collected*1.1;monster.position.x+=mdx/dist*sp*dt;monster.position.z+=mdz/dist*sp*dt;monster.lookAt(player.x,0,player.z)}if(dist<2){dead=true;showEnd('VOCÊ FOI ENCONTRADO','A FAZENDA NÃO TE DEVOLVE','Às 3:17, o telefone tocou outra vez.','TENTAR NOVAMENTE')}}
+ if(generatorActive){genPanelGlow.intensity=2.2;monster.visible=false}
+ const md=monster.position.distanceTo(new THREE.Vector3(player.x,0,player.z));document.getElementById('danger').style.opacity=collected&&!generatorActive?Math.max(0,Math.min(.8,1-md/20)):0;
+}
+const genPanelGlow=new THREE.PointLight(0xe0a64b,0,8);genPanelGlow.position.set(-1,2,-37);scene.add(genPanelGlow);
+
+function showEnd(title,sub,story,btn){document.getElementById('screen').classList.remove('hidden');document.querySelector('h1').innerHTML=title.replace(' ','<br>');document.getElementById('subtitle').textContent=sub;document.querySelector('.story').textContent=story;document.getElementById('start').textContent=btn}
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){} });
+function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body>
 </html>
