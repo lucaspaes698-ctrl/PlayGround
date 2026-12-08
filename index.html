@@ -158,7 +158,12 @@ const monster=new THREE.Group();monster.position.set(-64,0,58);scene.add(monster
 // player state
 let started=false,dead=false,won=false,yaw=0,pitch=-.04,stamina=100,t=0,last=performance.now(),collectedCount=0;const keys={};
 const player={x:0,z:26};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLower()))e.preventDefault()});
+addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase();
+ if(!e.repeat&&key==='e')interact();
+ keys[key]=true;
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();
+},{passive:false});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 
 // desktop pointer lock / look
@@ -214,7 +219,6 @@ function update(dt){if(!started||dead||won)return;t+=dt;updateClock(dt);let fx=(
 const genPanelGlow=new THREE.PointLight(0xe0a64b,0,8);genPanelGlow.position.set(-1,2,-37);scene.add(genPanelGlow);
 
 function showEnd(title,sub,story,btn){document.getElementById('screen').classList.remove('hidden');document.querySelector('h1').innerHTML=title.replace(' ','<br>');document.getElementById('subtitle').textContent=sub;document.querySelector('.story').textContent=story;document.getElementById('start').textContent=btn}
-document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'){} });
 function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
