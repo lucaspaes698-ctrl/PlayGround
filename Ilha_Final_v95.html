@@ -285,7 +285,7 @@ body.using #hud #useb{bottom:calc(env(safe-area-inset-bottom,0px) + 52px)}
 <div class="b" id="bc" style="right:120px;bottom:110px">Agachar</div>
 <div class="b" id="ba" style="right:30px;bottom:180px">Mirar</div>
 <div class="b" id="bheal" style="right:100px;bottom:180px">Curar</div>
-<div class="b" id="bshd" style="right:100px;bottom:250px">Escudo</div><div class="b" id="bn" style="right:30px;bottom:260px">Trocar</div><div class="b" id="bd" style="right:190px;bottom:110px">Usar</div><div class="b" id="bch" style="left:50%;margin-left:-100px;bottom:70px;width:200px;height:64px;border-radius:32px;font-size:20px;font-weight:700;display:none;background:rgba(255,183,3,.85);color:#1a1200">🪂 Abrir paraquedas</div></div>
+<div class="b" id="bshd" style="right:100px;bottom:250px">Escudo</div><div class="b" id="bn" style="right:30px;bottom:260px">Trocar</div><div class="b" id="bd" style="right:190px;bottom:110px">Usar</div><div class="b" id="bdrone" style="left:30px;bottom:250px">Drone</div><div class="b" id="bdeton" style="left:110px;bottom:250px">Detonar</div><div class="b" id="bdrtype" style="left:30px;bottom:320px">Tipo drone</div><div class="b" id="bch" style="left:50%;margin-left:-100px;bottom:70px;width:200px;height:64px;border-radius:32px;font-size:20px;font-weight:700;display:none;background:rgba(255,183,3,.85);color:#1a1200">🪂 Abrir paraquedas</div></div>
 <div id="map"><canvas id="mapc" width="900" height="900"></canvas><div id="mapt">Mapa · toque ou M para fechar</div><button id="radioButton" hidden style="position:absolute;bottom:18px;z-index:2;padding:8px 14px;background:#213832;color:#fff;border:1px solid #f6d487;border-radius:8px;cursor:pointer">Usar rádio</button><div id="mapx">Fechar</div></div>
 <div id="rot">📱↻<br>Gire o celular para jogar deitado</div>
 <div id="trainingHud" hidden><strong id="targetsHit">Alvos: 0</strong><select id="trainingWeapon" aria-label="Arma de treino"></select><button id="launchDrill">Desafio 30 s</button><button id="launchMovingDrill">Alvos móveis</button><span id="drillStatus"></span><button id="trainingRefill">Reabastecer</button><button id="trainingExit">Sair do treino</button></div>
@@ -881,30 +881,53 @@ const cols=[0xd33,0x38d,0x3a5,0xdb2,0x93c,0xe73,0x2bb,0xccc,0x555,0xf6a,0x6c3,0x
 function mkBodyOld(c){const g=new T.Group(),m=M(tCloth,c),p=(w,h,d,x,y,z,mm)=>{const e=new T.Mesh(gBox,mm||m);e.scale.set(w,h,d);e.position.set(x,y,z);g.add(e);return e};
  p(.5,.7,.3,0,1.15,0);p(.3,.75,.3,-.14,.4,0,M(tCloth,0x335));p(.3,.75,.3,.14,.4,0,M(tCloth,0x335));p(.25,.7,.25,-.38,1.15,0);p(.25,.7,.25,.38,1.15,0);const h=p(.38,.38,.38,0,1.7,0,mSkin);p(.1,.12,.7,.2,1.15,.4,mGun);g.userData.head=h;return g}
 const P={x:0,z:0,y:260,vy:0,hp:100,yaw:0,pit:0,alive:true,kills:0,cr:false,sk:0},bots=[];let mats=150,state='menu',t0=0,gt=0,ammo=[0,12,30,6,40,5],wi=1,rel=0,aim=false,sh=0,kills=0,SC={x:0,z:0},tracers=[];
-/* ===== Drone controlável em baús (Battle Royale / Partida Rápida) ===== */
-const droneInv={owned:false,battery:100};
+/* ===== Drones controláveis em baús (Battle Royale / Partida Rápida) ===== */
+const droneInv={observacao:false,bomba:false,battery:100,type:'observacao'};
 let drone=null,droneActive=false;
-function mkDrone(){
- const g=new T.Group(),body=new T.Mesh(gBox,new T.MeshLambertMaterial({color:0x263746}));body.scale.set(1.1,.22,.8);g.add(body);
- const arm=new T.CylinderGeometry(.035,.035,.85,6);for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a)*.75,z=Math.sin(a)*.75,m=new T.Mesh(arm,new T.MeshLambertMaterial({color:0x17232d}));m.rotation.z=Math.PI/2;m.position.set(x*.55,.06,z*.55);g.add(m);const rotor=new T.Mesh(new T.CylinderGeometry(.48,.48,.025,12),new T.MeshBasicMaterial({color:0x8da3b1,transparent:true,opacity:.55}));rotor.position.set(x,.16,z);g.add(rotor)}
- sc.add(g);return g;
+function mkDrone(type=droneInv.type){
+ const g=new T.Group(),bombType=type==='bomba';
+ const body=new T.Mesh(gBox,new T.MeshLambertMaterial({color:bombType?0x3b2520:0x263746}));body.scale.set(bombType?.95:.82,bombType?.28:.22,bombType?.75:.65);g.add(body);
+ const arm=new T.CylinderGeometry(.035,.035,.85,6);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a)*.75,z=Math.sin(a)*.75,m=new T.Mesh(arm,new T.MeshLambertMaterial({color:bombType?0x7a4a20:0x17232d}));m.rotation.z=Math.PI/2;m.position.set(x*.55,.06,z*.55);g.add(m);const rotor=new T.Mesh(new T.CylinderGeometry(.48,.48,.025,12),new T.MeshBasicMaterial({color:bombType?0xffa75a:0x8da3b1,transparent:true,opacity:.55}));rotor.position.set(x,.16,z);g.add(rotor)}
+ if(bombType){const charge=new T.Mesh(gCy,new T.MeshLambertMaterial({color:0x151515,emissive:0x662200}));charge.scale.set(.24,.22,.24);charge.position.set(0,-.25,0);g.add(charge);const lamp=new T.Mesh(gSph,new T.MeshBasicMaterial({color:0xff3b1f}));lamp.scale.set(.07,.07,.07);lamp.position.set(.25,.05,.55);g.add(lamp)}else{const camera=new T.Mesh(gCy,new T.MeshLambertMaterial({color:0x101820}));camera.scale.set(.16,.12,.16);camera.position.set(0,.16,.55);camera.rotation.x=Math.PI/2;g.add(camera);const lens=new T.Mesh(gSph,new T.MeshBasicMaterial({color:0x67d7ff}));lens.scale.set(.09,.09,.09);lens.position.set(0,.16,.69);g.add(lens)}
+ g.userData.droneType=type;sc.add(g);return g;
 }
 function clearDrone(resetBattery=false){
  droneActive=false;if(drone){sc.remove(drone);drone=null}
- if(resetBattery){droneInv.owned=false;droneInv.battery=100}
+ if(resetBattery){droneInv.observacao=false;droneInv.bomba=false;droneInv.battery=100;droneInv.type='observacao'}
+}
+function switchDroneType(){
+ if(droneActive)return;
+ if(droneInv.observacao&&droneInv.bomba)droneInv.type=droneInv.type==='observacao'?'bomba':'observacao';
+ else droneInv.type=droneInv.observacao?'observacao':'bomba';
+ flash(droneInv.type==='bomba'?'Tipo: drone bomba':'Tipo: drone de observação');
 }
 function toggleDrone(){
- if(state!='play'||waiting||training||duel||zMode||!(mode===MODES.classic||mode===MODES.quick)||!droneInv.owned||P.inPlane||P.car)return;
- if(droneActive){droneActive=false;if(drone){sc.remove(drone);drone=null}ft=false;aim=false;flash('Drone desativado');return}
+ if(state!='play'||waiting||training||duel||zMode||!(mode===MODES.classic||mode===MODES.quick)||(!droneInv.observacao&&!droneInv.bomba)||P.inPlane||P.car)return;
+ if(droneActive){clearDrone(false);ft=false;aim=false;flash('Drone desativado');return}
  if(droneInv.battery<=0){flash('Bateria do drone descarregada');return}
- if(!drone)drone=mkDrone();drone.position.set(P.x,P.y+1.8,P.z);droneActive=true;drone.rotation.y=P.yaw;ft=false;aim=false;flash('Drone ativo · K: sair · WASD: mover · Espaço: subir · Shift: descer');
+ if(!drone||drone.userData.droneType!==droneInv.type){if(drone)sc.remove(drone);drone=mkDrone(droneInv.type)}
+ drone.position.set(P.x,P.y+1.8,P.z);droneActive=true;drone.rotation.y=P.yaw;ft=false;aim=false;flash((droneInv.type==='bomba'?'Drone bomba':'Drone de observação')+' ativo · K sair · J trocar'+(droneInv.type==='bomba'?' · G detonar':''));
+}
+function detonateDrone(){
+ if(!droneActive||!drone||droneInv.type!=='bomba')return;
+ const x=drone.position.x,y=drone.position.y,z=drone.position.z;
+ boom(x,y,z,P,7,95,true);clearDrone(false);droneInv.bomba=false;
+ droneInv.type=droneInv.observacao?'observacao':'observacao';droneInv.battery=droneInv.observacao?Math.max(droneInv.battery,50):100;
+ flash('Drone bomba detonou');
+}
+function droneCollision(){
+ if(!droneActive||!drone||droneInv.type!=='bomba')return false;
+ const x=drone.position.x,y=drone.position.y,z=drone.position.z;
+ if(y<=gAt(x,z,y)+1.35)return true;
+ for(const e of bots){if(!e.alive||e===P)continue;if(Math.hypot(e.x-x,e.y+1-y,e.z-z)<1.45)return true}
+ return false;
 }
 function updateDrone(dt){
  if(!droneActive||!drone||state!='play'||P.inPlane||P.car)return;
  const fw=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)-jz;
  const sd=(key.KeyD?1:0)-(key.KeyA?1:0)+jx;
  const up=(key.Space?1:0)-(key.ShiftLeft||key.ShiftRight?1:0);
- // movimento relativo à direção da câmera do jogador
  const c=Math.cos(P.yaw),s=Math.sin(P.yaw),speed=12;
  let vx=-s*fw+c*sd,vz=-c*fw-s*sd;const l=Math.hypot(vx,vz);if(l>1){vx/=l;vz/=l}
  const moveScale=key.ShiftLeft||key.ShiftRight?.7:1;
@@ -912,7 +935,7 @@ function updateDrone(dt){
  const ny=drone.position.y+up*6*dt;
  drone.position.x=nx;drone.position.z=nz;drone.position.y=Math.max(gAt(nx,nz,ny)+1.2,Math.min(120,ny));drone.rotation.y=P.yaw;
  droneInv.battery=Math.max(0,droneInv.battery-dt*(l>.05||up||key.ShiftLeft||key.ShiftRight?2.8:.55));
- if(droneInv.battery<=0){toggleDrone();flash('Bateria do drone esgotada')}
+ if(droneCollision())detonateDrone();else if(droneInv.battery<=0){clearDrone(false);flash('Bateria do drone esgotada')}
 }
 /* ===== v53: mochila — munição por tipo, compartilhada entre as armas ===== */
 const AMMO={leve:{n:'Munição leve',i:'🔸',max:240},rifle:{n:'Munição de fuzil',i:'🟩',max:240},cal12:{n:'Cartucho 12',i:'🟥',max:48},sniper:{n:'Munição de sniper',i:'🟦',max:30},foguete:{n:'Foguete',i:'🚀',max:8},flecha:{n:'Virote de besta',i:'🏹',max:20}};
@@ -1122,13 +1145,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearContro
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)clearControls()});
 addEventListener('touchcancel',clearControls);
 
-addEventListener('keydown',e=>{if((mapOpen&&e.code!=='KeyM'&&e.code!=='Escape')||training&&e.target.closest?.('#trainingHud'))return;key[e.code]=1;if(state!='play')return;if(training&&e.code==='KeyT'){document.exitPointerLock?.();return}if(e.code=='KeyG')healKey();if(e.code=='KeyH')shieldKey();if(e.code=='KeyQ')aim=!aim;if(e.code==='KeyR'&&!e.repeat)beginReload();if(/^Digit[1-3]$/.test(e.code))selSlot(+e.code[5]-1);if(e.code=='KeyF')useK();if(e.code=='KeyC'){P.cr=!P.cr;STM.slide()}if(e.code==='KeyK'&&!e.repeat)toggleDrone()});
+addEventListener('keydown',e=>{if((mapOpen&&e.code!=='KeyM'&&e.code!=='Escape')||training&&e.target.closest?.('#trainingHud'))return;key[e.code]=1;if(state!='play')return;if(training&&e.code==='KeyT'){document.exitPointerLock?.();return}if(e.code=='KeyG'){if(droneActive&&droneInv.type==='bomba')detonateDrone();else healKey()}if(e.code=='KeyJ'&&!e.repeat){if(droneActive)flash('Desative o drone para trocar o tipo');else switchDroneType()}if(e.code=='KeyH')shieldKey();if(e.code=='KeyQ')aim=!aim;if(e.code==='KeyR'&&!e.repeat)beginReload();if(/^Digit[1-3]$/.test(e.code))selSlot(+e.code[5]-1);if(e.code=='KeyF')useK();if(e.code=='KeyC'){P.cr=!P.cr;STM.slide()}if(e.code==='KeyK'&&!e.repeat)toggleDrone()});
 addEventListener('keyup',e=>key[e.code]=0);
 R.addEventListener('click',()=>{if(state=='play'&&!matchMedia('(pointer:coarse)').matches)plock()});
 addEventListener('mousemove',e=>{if(!document.pointerLockElement&&state=='play'&&(e.buttons&1)&&!document.body.classList.contains('touch')){P.yaw-=e.movementX*.004*settings.mouse;P.pit=Math.max(-1.5,Math.min(1.5,P.pit-e.movementY*.004*settings.mouse))}if(document.pointerLockElement){P.yaw-=e.movementX*.0022*settings.mouse;P.pit=Math.max(-1.5,Math.min(1.5,P.pit-e.movementY*.0022*settings.mouse))}});
 addEventListener('mousedown',e=>{if(state!='play'||mochOpen||e.target.closest?.('#trainingHud,#slots,#nightVisionButton,#inspectButton')||document.body.classList.contains('touch'))return;if(e.button==0){ft=true;if(!document.pointerLockElement)plock()}if(e.button==2)aim=true});addEventListener('mouseup',e=>{if(e.button==0)ft=false;if(e.button==2)aim=false});addEventListener('contextmenu',e=>e.preventDefault());
 function bind(id,d,u){const e=$(id);e.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();d()},{passive:false});e.addEventListener('touchend',ev=>{ev.preventDefault();u&&u()})}
-{const e=$('bf');e.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();ft=true;const t=ev.changedTouches[0];if(look==null)look={id:t.identifier,x:t.clientX,y:t.clientY}},{passive:false});e.addEventListener('touchend',ev=>{ev.preventDefault();ft=false})}bind('bj',()=>{key.Space=1},()=>key.Space=0);bind('bch',()=>{if(P.inPlane)jumpPlane();else toggleChute()});bind('bc',()=>{P.cr=!P.cr;STM.slide()});bind('ba',()=>aim=!aim);bind('bheal',()=>healKey());bind('bshd',()=>shieldKey());bind('bn',()=>cycleW(1));bind('bd',()=>useK());
+{const e=$('bf');e.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();ft=true;const t=ev.changedTouches[0];if(look==null)look={id:t.identifier,x:t.clientX,y:t.clientY}},{passive:false});e.addEventListener('touchend',ev=>{ev.preventDefault();ft=false})}bind('bj',()=>{key.Space=1},()=>key.Space=0);bind('bch',()=>{if(P.inPlane)jumpPlane();else toggleChute()});bind('bc',()=>{P.cr=!P.cr;STM.slide()});bind('ba',()=>aim=!aim);bind('bheal',()=>{if(droneActive&&droneInv.type==='bomba')detonateDrone();else healKey()});bind('bshd',()=>shieldKey());bind('bn',()=>cycleW(1));bind('bd',()=>useK());bind('bdrone',()=>toggleDrone());bind('bdeton',()=>{if(droneActive&&droneInv.type==='bomba')detonateDrone()});bind('bdrtype',()=>{if(droneActive)flash('Desative o drone para trocar o tipo');else switchDroneType()});
 addEventListener('touchstart',e=>{if(state!='play'||mapOpen||mochOpen)return;for(const t of e.changedTouches){if(t.target.classList.contains('b')||t.target.closest('#trainingHud,#slots'))continue;if(t.clientX<innerWidth*.4&&jt==null)jt={id:t.identifier,x:t.clientX,y:t.clientY};else if(look==null)look={id:t.identifier,x:t.clientX,y:t.clientY}}},{passive:true});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(jt&&t.identifier==jt.id){let dx=(t.clientX-jt.x)/45,dy=(t.clientY-jt.y)/45,l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}jx=dx;jz=dy;$('knob').style.transform=`translate(${dx*35}px,${dy*35}px)`}
  if(look&&t.identifier==look.id){P.yaw-=(t.clientX-look.x)*.006*settings.touch;P.pit=Math.max(-1.5,Math.min(1.5,P.pit-(t.clientY-look.y)*.006*settings.touch));look.x=t.clientX;look.y=t.clientY}}},{passive:true});
@@ -1217,7 +1240,7 @@ function neigh(){tone(520,260,.7,.07,'sawtooth');setTimeout(()=>tone(700,300,.5,
 function eng(s,h){const a=au();if(!a)return;if(!EO){EO=a.createOscillator();EG=a.createGain();EO.type='sawtooth';EO.connect(EG);EG.connect(masterGain);EO.start()}EG.gain.value=(P.car&&!h)?.03+s*.04:0;EO.frequency.value=40+s*110}
 function toggleChute(){if(state=='play'&&!P.landed&&!P.inPlane){P.chute=P.chute?0:1;sChute()}}
 function flash(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',1800)}
-function give(){let droneFound=false;if((mode===MODES.classic||mode===MODES.quick)&&Math.random()<.12){droneFound=true;droneInv.owned=true;if(!droneInv.battery)droneInv.battery=100}if(!zMode&&Math.random()<RADIO_CHEST_CHANCE){radioCount++;updateRadioHud();sLoot();flash(droneFound?'Drone encontrado no baú · K para controlar · também Rádio encontrado':'Rádio encontrado no baú · abra o mapa');return}const c=[2,3,4,5,6,7,8,9,10,11,12,13].concat(self.XW||[]).filter(i=>!have[i]);if(c.length&&Math.random()<.92){const i=c[Math.random()*c.length|0];if(hasRoom(i)){equipNew(i,W[i].mag,true);flash('Achou: '+W[i].n+' 🔫')}else{spawnDrop(i,W[i].mag,true);flash('Achou: '+W[i].n+' · F/Usar para trocar')}}else{flash('Achou: '+giveHeal())}if(droneFound)setTimeout(()=>flash('Drone encontrado · pressione K para controlar'),1800);tone(600,1200,.2,.08)}
+function give(){let droneFound=false;if((mode===MODES.classic||mode===MODES.quick)&&Math.random()<.12){droneFound=true;if(Math.random()<.45){droneInv.bomba=true;droneInv.type='bomba'}else{droneInv.observacao=true;droneInv.type='observacao'}if(!droneInv.battery)droneInv.battery=100}if(!zMode&&Math.random()<RADIO_CHEST_CHANCE){radioCount++;updateRadioHud();sLoot();flash(droneFound?((droneInv.type==='bomba'?'Drone bomba':'Drone de observação')+' encontrado · K para controlar · também Rádio encontrado'):'Rádio encontrado no baú · abra o mapa');return}const c=[2,3,4,5,6,7,8,9,10,11,12,13].concat(self.XW||[]).filter(i=>!have[i]);if(c.length&&Math.random()<.92){const i=c[Math.random()*c.length|0];if(hasRoom(i)){equipNew(i,W[i].mag,true);flash('Achou: '+W[i].n+' 🔫')}else{spawnDrop(i,W[i].mag,true);flash('Achou: '+W[i].n+' · F/Usar para trocar')}}else{flash('Achou: '+giveHeal())}if(droneFound)setTimeout(()=>flash('Drone encontrado · pressione K para controlar'),1800);tone(600,1200,.2,.08)}
 function nearFloorLoot(){
  if(duel||training)return null;
  const cx=Math.floor(P.x/CS),cz=Math.floor(P.z/CS);
