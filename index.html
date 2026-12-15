@@ -46,18 +46,63 @@
   // viaturas
   function car(x,z,rot=0){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5,1.1,2.4),mat(0xe8e9e5));body.position.y=.9;g.add(body);const cap=new THREE.Mesh(new THREE.BoxGeometry(2.4,.9,2.1),mat(0x17293c));cap.position.set(-.2,1.65,0);g.add(cap);const door=new THREE.Mesh(new THREE.BoxGeometry(.05,1,1.1),mat(0x17293c));door.position.set(0,1,1.23);g.add(door);for(let sx of [-1.5,1.5])for(let sz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),mat(0x151515));w.rotation.x=Math.PI/2;w.position.set(sx,.55,sz);g.add(w)}for(let z2 of [-.55,.55]){let red=new THREE.Mesh(new THREE.BoxGeometry(.7,.18,.45),mat(z2<0?0xff2938:0x294fe1));red.position.set(.1,2.25,z2);g.add(red)}g.position.set(x,.02,z);g.rotation.y=rot;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);return g}
   car(-8,-7,.1);car(18,8,-.12);car(-40,8,Math.PI);
-  // personagem
-  const police=new THREE.Group();function limb(w,h,d,c,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;police.add(m);return m}limb(.65,1.8,.55,0x1c3148,0,1.95,0);limb(.42,1.4,.38,0x101e2c,-.32,.75,0);limb(.42,1.4,.38,0x101e2c,.32,.75,0);limb(.42,1.45,.38,0x182a3d,-.65,1.8,.08);limb(.42,1.45,.38,0x182a3d,.65,1.8,.08);let head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xb98b68));head.position.set(0,3.15,0);head.castShadow=true;police.add(head);let cap=new THREE.Mesh(new THREE.SphereGeometry(.42,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x182c43));cap.position.set(0,3.38,0);police.add(cap);police.position.set(0,0,18);scene.add(police);
-  // suspeitos
-  const suspects=[];function makeSuspect(x,z,c){const g=new THREE.Group();for(let i=0;i<2;i++){let l=new THREE.Mesh(new THREE.BoxGeometry(.38,1.35,.38),mat(i?0x22272a:0x34373a));l.position.set(i?-.28:.28,.68,0);l.castShadow=true;g.add(l)}let b=new THREE.Mesh(new THREE.BoxGeometry(.75,1.5,.5),mat(c));b.position.y=2;b.castShadow=true;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),mat(0x9e7256));h.position.y=3.05;h.castShadow=true;g.add(h);g.position.set(x,0,z);g.userData={caught:false,dir:Math.random()*6.28,phase:Math.random()*3};scene.add(g);suspects.push(g)}
+  // personagem policial detalhado
+  function makePolice(){const g=new THREE.Group();
+    function part(geo,c,x,y,z){let m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+    let torso=part(new THREE.CapsuleGeometry(.55,1.15,5,10),0x1c3c61,0,1.95,0);torso.scale.set(1,.95,.72);
+    let belt=part(new THREE.BoxGeometry(1.12,.18,.65),0x111820,0,1.34,0);
+    part(new THREE.BoxGeometry(.16,.16,.7),0xe7c25b,-.38,1.32,.05);
+    let head=part(new THREE.SphereGeometry(.39,18,12),0xc58f6b,0,3.05,0);
+    part(new THREE.SphereGeometry(.43,18,8,0,Math.PI*2,0,Math.PI/2),0x173452,0,3.24,0);
+    part(new THREE.CylinderGeometry(.43,.43,.08,18),0x173452,0,3.18,0);
+    let badge=part(new THREE.CylinderGeometry(.13,.13,.025,6),0xf1d16b,.38,2.25,-.42);badge.rotation.x=Math.PI/2;
+    let legs=[],arms=[];
+    for(let i of [-1,1]){let leg=new THREE.Group();let boot=part(new THREE.BoxGeometry(.38,.32,.62),0x111820,i*.3,.16,.07);leg.add(boot);let pant=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.95,4,8),mat(0x15283d));pant.position.set(i*.3,.82,0);pant.castShadow=true;leg.add(pant);g.add(leg);legs.push(leg);
+      let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.82,4,8),mat(0x1c3c61));arm.position.set(i*.69,2.05,0);arm.rotation.z=i*-.12;arm.castShadow=true;g.add(arm);arms.push(arm)}
+    g.userData={legs,arms};g.position.set(0,0,18);return g}
+  const police=makePolice();scene.add(police);
+  // suspeitos detalhados
+  const suspects=[];function makeSuspect(x,z,c){const g=new THREE.Group();
+    function personPart(geo,ma,x,y,z){let m=new THREE.Mesh(geo,mat(ma));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+    personPart(new THREE.CapsuleGeometry(.48,1.12,5,10),c,0,1.95,0);
+    for(let i of [-1,1]){personPart(new THREE.CapsuleGeometry(.17,.95,4,8),0x25292d,i*.27,.75,0);personPart(new THREE.CapsuleGeometry(.15,.82,4,8),c,i*.63,1.95,0)}
+    personPart(new THREE.SphereGeometry(.38,16,12),0x96684f,0,3.03,0);
+    personPart(new THREE.CapsuleGeometry(.2,.28,4,8),0x4d2d20,0,3.38,0);
+    g.position.set(x,0,z);g.userData={caught:false,dir:Math.random()*6.28,phase:Math.random()*3,legs:[]};scene.add(g);suspects.push(g)}
   makeSuspect(-28,-4,0x7b3d32);makeSuspect(32,6,0x4d613d);makeSuspect(-42,35,0x4c3c62);makeSuspect(45,-32,0x7b6437);
-  // postes e árvores
-  function pole(x,z){box(.14,5,.14,0x252b2d,x,2.5,z);let lamp=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshBasicMaterial({color:0xfff2bd}));lamp.position.set(x,5,z);scene.add(lamp)}for(let z of [-9,9,-50,50])for(let x of [-55,-25,25,55])pole(x,z);
+  // rua secundária, semáforos e paisagismo
+  box(16,.09,180,0x4a4c4e,0,.045,-22);box(3,.09,180,0x98998f,-8,.085,-22);box(3,.09,180,0x98998f,8,.085,-22);
+  function pole(x,z){box(.14,5,.14,0x252b2d,x,2.5,z);let lamp=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshBasicMaterial({color:0xfff2bd}));lamp.position.set(x,5,z);scene.add(lamp)}
+  for(let z of [-9,9,-50,50])for(let x of [-55,-25,25,55])pole(x,z);
+  function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.38,2.8,8),mat(0x69462e));trunk.position.set(x,1.4,z);trunk.castShadow=true;scene.add(trunk);for(let yy of [2.6,3.4]){let crown=new THREE.Mesh(new THREE.SphereGeometry(1.6-(yy-2.6)*.35,10,8),mat(0x3f7043));crown.position.set(x,yy,z);crown.castShadow=true;scene.add(crown)}}
+  for(let z of [-64,-46,-30,28,46,64]){tree(-14,z);tree(14,z)}
+  function trafficLight(x,z,rot=0){let g=new THREE.Group();let post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.2,8),mat(0x272b2c));post.position.y=2.1;g.add(post);let boxL=new THREE.Mesh(new THREE.BoxGeometry(.55,.95,.45),mat(0x202427));boxL.position.set(0,4,.15);g.add(boxL);for(let [y,c] of [[4.28,0x25a85a],[4,0xf1bb32],[3.72,0xb52d2d]]){let light=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),mat(c));light.position.set(0,y,.39);g.add(light)}g.position.set(x,0,z);g.rotation.y=rot;g.traverse(o=>o.isMesh&&(o.castShadow=true));scene.add(g)}
+  trafficLight(-12,-11,0);trafficLight(12,11,Math.PI);
+  // ônibus e carros comuns
+  function civilianCar(x,z,c,rot=0){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(3.8,.85,1.9),mat(c));body.position.y=.72;g.add(body);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,1.75),mat(0x26384a));cabin.position.set(-.2,1.35,0);g.add(cabin);for(let sx of [-1.25,1.25])for(let sz of [-.98,.98]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.25,12),mat(0x111111));wheel.rotation.x=Math.PI/2;wheel.position.set(sx,.35,sz);g.add(wheel)}g.position.set(x,.02,z);g.rotation.y=rot;g.traverse(o=>o.isMesh&&(o.castShadow=true));scene.add(g)}
+  civilianCar(-38,-22,0x8d3030,Math.PI/2);civilianCar(38,22,0x2f5d78,-Math.PI/2);civilianCar(-58,35,0xd0d0c3,0);civilianCar(58,-35,0x323232,Math.PI);
   let keys={},started=false,score=0,money=0,health=100,heading=0,pitch=-.18;
-  addEventListener('keydown',e=>keys[e.key.toLower=e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.getElementById('startBtn').onclick=()=>{document.getElementById('start').classList.add('hidden');started=true;document.getElementById('radio').classList.add('show');setTimeout(()=>document.getElementById('radio').classList.remove('show'),4000)};
-  let dragging=false;addEventListener('mousedown',()=>dragging=true);addEventListener('mouseup',()=>dragging=false);addEventListener('mousemove',e=>{if(!started||!dragging)return;heading-=e.movementX*.003;pitch=Math.max(-.55,Math.min(.25,pitch-e.movementY*.002))});
+  addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventPreventDefault&&e.preventDefault();});
+  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  document.getElementById('startBtn').onclick=()=>{document.getElementById('start').classList.add('hidden');started=true;document.getElementById('radio').classList.add('show');setTimeout(()=>document.getElementById('radio').classList.remove('show'),4000)};
+  let dragging=false;
+  addEventListener('mousedown',()=>{dragging=true});addEventListener('mouseup',()=>{dragging=false});
+  addEventListener('mousemove',e=>{if(!started)return;if(dragging||document.pointerLockElement===document.body){heading-=e.movementX*.003;pitch=Math.max(-.55,Math.min(.25,pitch-e.movementY*.002))}});
+  renderer.domElement.addEventListener('click',()=>{if(started&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});
   const prompt=document.getElementById('prompt');let current=null;
-  function update(dt){if(!started)return;let speed=(keys.shift?9:5)*dt,dx=0,dz=0;if(keys.w){dx+=Math.sin(heading)*speed;dz+=-Math.cos(heading)*speed}if(keys.s){dx-=Math.sin(heading)*speed;dz+=Math.cos(heading)*speed}if(keys.a){dx-=Math.cos(heading)*speed;dz-=Math.sin(heading)*speed}if(keys.d){dx+=Math.cos(heading)*speed;dz+=Math.sin(heading)*speed}police.position.x=Math.max(-74,Math.min(74,police.position.x+dx));police.position.z=Math.max(-74,Math.min(74,police.position.z+dz));if(Math.abs(dx)+Math.abs(dz)>0)police.rotation.y=Math.atan2(dx,dz);
+  let walkTime=0;
+  function update(dt){if(!started)return;let speed=((keys.shift||keys['shiftleft'])?8:4.5)*dt,dx=0,dz=0;
+    let forward=(keys.w||keys.arrowup)?1:0-(keys.s||keys.arrowdown)?1:0;
+    let strafe=(keys.d||keys.arrowright)?1:0-(keys.a||keys.arrowleft)?1:0;
+    if(keys.w||keys.arrowup)forward=1;if(keys.s||keys.arrowdown)forward=-1;if(keys.a||keys.arrowleft)strafe=-1;if(keys.d||keys.arrowright)strafe=1;
+    dx=(Math.sin(heading)*forward+Math.cos(heading)*strafe)*speed;
+    dz=(-Math.cos(heading)*forward+Math.sin(heading)*strafe)*speed;
+    if(dx||dz){let len=Math.hypot(dx,dz);if(len>speed){dx*=speed/len;dz*=speed/len}}
+    police.position.x=Math.max(-74,Math.min(74,police.position.x+dx));police.position.z=Math.max(-74,Math.min(74,police.position.z+dz));
+    if(Math.abs(dx)+Math.abs(dz)>0){police.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10}
+    else walkTime+=dt*2;
+    let swing=Math.sin(walkTime)*.38*(Math.abs(dx)+Math.abs(dz)>0?1:.15);
+    police.userData.legs?.forEach((leg,i)=>leg.rotation.x=swing*(i?1:-1));
     // suspeitos vagam
     for(let s of suspects){if(s.userData.caught)continue;s.userData.phase+=dt;s.userData.dir+=Math.sin(s.userData.phase*.7)*dt*.05;let vx=Math.sin(s.userData.dir)*dt*.55,vz=Math.cos(s.userData.dir)*dt*.55;s.position.x+=vx;s.position.z+=vz;if(Math.abs(s.position.x)>70||Math.abs(s.position.z)>70)s.userData.dir+=Math.PI}
     current=null;let best=999;for(let s of suspects){if(s.userData.caught)continue;let d=s.position.distanceTo(police.position);if(d<4&&d<best){best=d;current=s}}
