@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Patrulha Central</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;700&display=swap');
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#9ac7df;font-family:Inter,sans-serif} canvas{display:block}
+    #hud{position:absolute;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #000}
+    #topbar{position:absolute;left:28px;right:28px;top:20px;display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{display:flex;align-items:center;gap:11px}.badge{width:48px;height:48px;border:3px solid #dcecff;border-radius:50%;background:#123f72;display:grid;place-items:center;font-size:25px;box-shadow:0 5px 18px #0008}.brand strong{display:block;font-family:'Barlow Condensed';font-size:25px;letter-spacing:2px}.brand span{font-size:10px;letter-spacing:3px;color:#cae1f4}
+    #mission{width:310px;background:linear-gradient(135deg,#12283eeb,#172f45dd);border-left:4px solid #f1c94b;padding:12px 14px;box-shadow:0 8px 25px #0005;transform:skew(-2deg)}#mission>*{transform:skew(2deg)}#mission h3{margin:0 0 5px;font-family:'Barlow Condensed';font-size:15px;color:#f1c94b;letter-spacing:2px}#mission p{margin:0;font-size:12px;font-weight:700}
+    #bottom{position:absolute;left:28px;bottom:24px;display:flex;gap:12px;align-items:flex-end}.panel{background:#10263ad9;border:1px solid #b9d4e733;padding:10px 14px;box-shadow:0 8px 20px #0005}.panel label{display:block;font-size:9px;letter-spacing:2px;color:#9fc1da;margin-bottom:5px}.bar{width:190px;height:7px;background:#06121c}.fill{height:100%;background:#55d2a0;transition:.2s}.money{font-family:'Barlow Condensed';font-size:25px;color:#f4ce55}.score{font-family:'Barlow Condensed';font-size:16px;margin-top:2px}
+    #controls{position:absolute;right:28px;bottom:24px;text-align:right;font-size:10px;color:#d8e7f2;line-height:1.8}.key{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1px solid #d8e7f288;background:#10263acc;border-radius:3px;margin-left:5px;font-weight:800;color:white}
+    #prompt{position:absolute;left:50%;bottom:112px;transform:translateX(-50%) scale(.95);opacity:0;transition:.2s;background:#111f2ef5;border:1px solid #e0c36b;padding:12px 22px;text-align:center;font-size:13px;box-shadow:0 7px 20px #0008}#prompt.show{opacity:1;transform:translateX(-50%) scale(1)}#prompt b{color:#f1c94b}
+    #radio{position:absolute;left:50%;top:28px;transform:translateX(-50%);opacity:0;transition:.35s;background:#0d1d2dde;border-top:3px solid #57a7d8;padding:8px 18px;font-size:11px}#radio.show{opacity:1}
+    #start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#061522d9 0%,#06152270 65%,transparent);pointer-events:auto}#card{width:min(520px,80vw);margin-right:auto;margin-left:9vw;border-left:5px solid #efc64d;padding:8px 36px 28px}.eyebrow{color:#efc64d;font-size:11px;letter-spacing:5px;font-weight:800}h1{font-family:'Barlow Condensed';font-size:72px;line-height:.82;margin:18px 0 14px;text-transform:uppercase}h1 em{display:block;color:#efc64d;font-style:normal;font-size:44px}#card p{max-width:430px;color:#d0dde7;line-height:1.6;font-size:13px}button{pointer-events:auto;margin-top:12px;border:0;background:#efc64d;color:#18202a;font-family:'Barlow Condensed';font-weight:800;font-size:18px;letter-spacing:2px;padding:13px 25px;cursor:pointer;box-shadow:5px 5px 0 #7e6220}.hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div id="topbar"><div class="brand"><div class="badge">★</div><div><strong>PATRULHA CENTRAL</strong><span>Distrito 04 • 21:36</span></div></div><div id="mission"><h3>MISSÃO ATIVA</h3><p id="missionText">Patrulhe o distrito e localize suspeitos</p></div></div>
+    <div id="radio">📻 CENTRAL: “Dupla, mantenham a área segura.”</div>
+    <div id="prompt"></div>
+    <div id="bottom"><div class="panel"><label>SAÚDE</label><div class="bar"><div class="fill" id="health" style="width:100%"></div></div></div><div class="panel"><label>RECOMPENSA</label><div class="money" id="money">R$ 0</div><div class="score" id="score">0 ABAORDAGENS</div></div></div>
+    <div id="controls">WASD <span class="key">MOVER</span><br>Mouse <span class="key">OLHAR</span><br>E <span class="key">INTERAGIR</span><br>Shift <span class="key">CORRER</span></div>
+  </div>
+  <div id="start"><div id="card"><div class="eyebrow">SERVIÇO EM ANDAMENTO</div><h1>Patrulha<em>Central</em></h1><p>Faça rondas pela cidade, identifique suspeitos e encerre abordagens com cuidado. Use o rádio para receber novas ordens.</p><button id="startBtn">INICIAR TURNO</button></div></div>
+  <script type="module">
+  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91bdd1); scene.fog=new THREE.Fog(0x91bdd1,30,110);
+  const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
+  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xd8efff,0x55604b,2));const sun=new THREE.DirectionalLight(0xfff1c5,2.8);sun.position.set(-35,55,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;scene.add(sun);
+  const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x697b66));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+  // rua principal e calçadas
+  box(180,.08,22,0x45484a,0,.04,0); box(180,.09,3,0x9a9a8f,0,.08,-12.5);box(180,.09,3,0x9a9a8f,0,.08,12.5);
+  for(let i=-80;i<80;i+=8){box(3,.02,.11,0xe1d6a0,i,.11,0)}
+  // prédios
+  const colors=[0x9eaaad,0xc59f83,0x879ba1,0xb7b4a2,0x9aa0a8];
+  for(let side of [-1,1])for(let z=-70;z<=70;z+=18){let h=12+Math.random()*18,w=13,d=14,x=side*(22+Math.random()*6);let b=box(w,h,d,colors[(Math.abs(z/18)|0)%colors.length],x,h/2,z);if(side>0)b.rotation.y=Math.PI*.02;for(let yy=4;yy<h-2;yy+=4)for(let xx=-w/2+2.5;xx<w/2-1;xx+=4){box(1.8,1.7,.12,0x263d4a,x+xx,yy,z-side*d/2+.01)} }
+  // viaturas
+  function car(x,z,rot=0){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5,1.1,2.4),mat(0xe8e9e5));body.position.y=.9;g.add(body);const cap=new THREE.Mesh(new THREE.BoxGeometry(2.4,.9,2.1),mat(0x17293c));cap.position.set(-.2,1.65,0);g.add(cap);const door=new THREE.Mesh(new THREE.BoxGeometry(.05,1,1.1),mat(0x17293c));door.position.set(0,1,1.23);g.add(door);for(let sx of [-1.5,1.5])for(let sz of [-1.25,1.25]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),mat(0x151515));w.rotation.x=Math.PI/2;w.position.set(sx,.55,sz);g.add(w)}for(let z2 of [-.55,.55]){let red=new THREE.Mesh(new THREE.BoxGeometry(.7,.18,.45),mat(z2<0?0xff2938:0x294fe1));red.position.set(.1,2.25,z2);g.add(red)}g.position.set(x,.02,z);g.rotation.y=rot;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);return g}
+  car(-8,-7,.1);car(18,8,-.12);car(-40,8,Math.PI);
+  // personagem
+  const police=new THREE.Group();function limb(w,h,d,c,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;police.add(m);return m}limb(.65,1.8,.55,0x1c3148,0,1.95,0);limb(.42,1.4,.38,0x101e2c,-.32,.75,0);limb(.42,1.4,.38,0x101e2c,.32,.75,0);limb(.42,1.45,.38,0x182a3d,-.65,1.8,.08);limb(.42,1.45,.38,0x182a3d,.65,1.8,.08);let head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xb98b68));head.position.set(0,3.15,0);head.castShadow=true;police.add(head);let cap=new THREE.Mesh(new THREE.SphereGeometry(.42,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x182c43));cap.position.set(0,3.38,0);police.add(cap);police.position.set(0,0,18);scene.add(police);
+  // suspeitos
+  const suspects=[];function makeSuspect(x,z,c){const g=new THREE.Group();for(let i=0;i<2;i++){let l=new THREE.Mesh(new THREE.BoxGeometry(.38,1.35,.38),mat(i?0x22272a:0x34373a));l.position.set(i?-.28:.28,.68,0);l.castShadow=true;g.add(l)}let b=new THREE.Mesh(new THREE.BoxGeometry(.75,1.5,.5),mat(c));b.position.y=2;b.castShadow=true;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),mat(0x9e7256));h.position.y=3.05;h.castShadow=true;g.add(h);g.position.set(x,0,z);g.userData={caught:false,dir:Math.random()*6.28,phase:Math.random()*3};scene.add(g);suspects.push(g)}
+  makeSuspect(-28,-4,0x7b3d32);makeSuspect(32,6,0x4d613d);makeSuspect(-42,35,0x4c3c62);makeSuspect(45,-32,0x7b6437);
+  // postes e árvores
+  function pole(x,z){box(.14,5,.14,0x252b2d,x,2.5,z);let lamp=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshBasicMaterial({color:0xfff2bd}));lamp.position.set(x,5,z);scene.add(lamp)}for(let z of [-9,9,-50,50])for(let x of [-55,-25,25,55])pole(x,z);
+  let keys={},started=false,score=0,money=0,health=100,heading=0,pitch=-.18;
+  addEventListener('keydown',e=>keys[e.key.toLower=e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.getElementById('startBtn').onclick=()=>{document.getElementById('start').classList.add('hidden');started=true;document.getElementById('radio').classList.add('show');setTimeout(()=>document.getElementById('radio').classList.remove('show'),4000)};
+  let dragging=false;addEventListener('mousedown',()=>dragging=true);addEventListener('mouseup',()=>dragging=false);addEventListener('mousemove',e=>{if(!started||!dragging)return;heading-=e.movementX*.003;pitch=Math.max(-.55,Math.min(.25,pitch-e.movementY*.002))});
+  const prompt=document.getElementById('prompt');let current=null;
+  function update(dt){if(!started)return;let speed=(keys.shift?9:5)*dt,dx=0,dz=0;if(keys.w){dx+=Math.sin(heading)*speed;dz+=-Math.cos(heading)*speed}if(keys.s){dx-=Math.sin(heading)*speed;dz+=Math.cos(heading)*speed}if(keys.a){dx-=Math.cos(heading)*speed;dz-=Math.sin(heading)*speed}if(keys.d){dx+=Math.cos(heading)*speed;dz+=Math.sin(heading)*speed}police.position.x=Math.max(-74,Math.min(74,police.position.x+dx));police.position.z=Math.max(-74,Math.min(74,police.position.z+dz));if(Math.abs(dx)+Math.abs(dz)>0)police.rotation.y=Math.atan2(dx,dz);
+    // suspeitos vagam
+    for(let s of suspects){if(s.userData.caught)continue;s.userData.phase+=dt;s.userData.dir+=Math.sin(s.userData.phase*.7)*dt*.05;let vx=Math.sin(s.userData.dir)*dt*.55,vz=Math.cos(s.userData.dir)*dt*.55;s.position.x+=vx;s.position.z+=vz;if(Math.abs(s.position.x)>70||Math.abs(s.position.z)>70)s.userData.dir+=Math.PI}
+    current=null;let best=999;for(let s of suspects){if(s.userData.caught)continue;let d=s.position.distanceTo(police.position);if(d<4&&d<best){best=d;current=s}}
+    if(current&&!keys._locked){prompt.innerHTML='<b>E</b> — ABORDAR SUSPEITO';prompt.classList.add('show')}else prompt.classList.remove('show');
+  }
+  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&current&&!current.userData.caught){current.userData.caught=true;score++;money+=750;document.getElementById('money').textContent='R$ '+money.toLocaleString('pt-BR');document.getElementById('score').textContent=score+' ABORDAGENS';document.getElementById('missionText').textContent='Abordagem concluída — continue patrulhando';prompt.innerHTML='SUSPEITO ABORDADO ✓';prompt.classList.add('show');setTimeout(()=>prompt.classList.remove('show'),1800);document.getElementById('radio').textContent='📻 CENTRAL: “Suspeito detido. Ótimo trabalho.”';document.getElementById('radio').classList.add('show');setTimeout(()=>document.getElementById('radio').classList.remove('show'),3200)}});
+  const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);update(dt);const target=police.position.clone().add(new THREE.Vector3(0,2.7,0));const distance=11;const camPos=new THREE.Vector3(police.position.x-Math.sin(heading)*distance,police.position.y+5+pitch*8,police.position.z+Math.cos(heading)*distance);camera.position.lerp(camPos,.12);camera.lookAt(target);renderer.render(scene,camera)}animate();
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+  </script>
+</body>
+</html>
