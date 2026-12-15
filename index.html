@@ -81,14 +81,38 @@
   // ônibus e carros comuns
   function civilianCar(x,z,c,rot=0){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(3.8,.85,1.9),mat(c));body.position.y=.72;g.add(body);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,1.75),mat(0x26384a));cabin.position.set(-.2,1.35,0);g.add(cabin);for(let sx of [-1.25,1.25])for(let sz of [-.98,.98]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.25,12),mat(0x111111));wheel.rotation.x=Math.PI/2;wheel.position.set(sx,.35,sz);g.add(wheel)}g.position.set(x,.02,z);g.rotation.y=rot;g.traverse(o=>o.isMesh&&(o.castShadow=true));scene.add(g)}
   civilianCar(-38,-22,0x8d3030,Math.PI/2);civilianCar(38,22,0x2f5d78,-Math.PI/2);civilianCar(-58,35,0xd0d0c3,0);civilianCar(58,-35,0x323232,Math.PI);
+
+  // Vida urbana: pedestres, bancas e mobiliário.
+  const pedestrians=[];
+  function makePedestrian(x,z,shirt,dir){const g=new THREE.Group();
+    const add=(geo,c,y)=>{const m=new THREE.Mesh(geo,mat(c));m.position.y=y;m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+    add(new THREE.CapsuleGeometry(.34,.85,5,8),shirt,1.55);add(new THREE.SphereGeometry(.31,14,10),0xa8755a,2.55);
+    const legs=[];for(let i of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.72,4,8),mat(0x313743));leg.position.set(i*.18,.55,0);leg.castShadow=true;g.add(leg);legs.push(leg)}
+    g.position.set(x,0,z);g.rotation.y=dir;g.userData={dir,phase:Math.random()*6,legs,speed:.55+Math.random()*.55};scene.add(g);pedestrians.push(g);return g}
+  makePedestrian(-18,-30,0xe2a43b,.1);makePedestrian(20,-42,0x7ca8bd,2.8);makePedestrian(-52,28,0xa95656,-1.2);makePedestrian(53,31,0x5e9b72,1.7);makePedestrian(-30,47,0xd5d2be,.4);makePedestrian(34,55,0x675b8f,-2);
+
+  function bench(x,z,rot=0){const g=new THREE.Group();for(let z2 of [-.5,.5]){const slat=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,.28),mat(0x80543a));slat.position.set(0,.65,z2);g.add(slat)}for(let x2 of [-.9,.9]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.6,.9),mat(0x30373a));leg.position.set(x2,.3,0);g.add(leg)}g.position.set(x,0,z);g.rotation.y=rot;g.traverse(o=>o.isMesh&&(o.castShadow=o.receiveShadow=true));scene.add(g)}
+  bench(-15,-28,Math.PI/2);bench(15,28,Math.PI/2);bench(-15,52,Math.PI/2);bench(15,-52,Math.PI/2);
+
+  function kiosk(x,z){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.4,2.2),mat(0xc5aa72));base.position.y=1.2;g.add(base);const awning=new THREE.Mesh(new THREE.BoxGeometry(4.2,.18,2.8),mat(0xd94f48));awning.position.set(0,2.55,.2);g.add(awning);const counter=new THREE.Mesh(new THREE.BoxGeometry(3.2,.12,.7),mat(0x735139));counter.position.set(0,1.25,1.18);g.add(counter);g.position.set(x,0,z);g.traverse(o=>o.isMesh&&(o.castShadow=o.receiveShadow=true));scene.add(g)}
+  kiosk(-18,31);kiosk(18,-31);
+
+  const obstacles=[];
+  for(let side of [-1,1])for(let z=-70;z<=70;z+=18){obstacles.push({x:side*(22+Math.random()*6),z,r:7})}
+  for(let z of [-64,-46,-30,28,46,64]){obstacles.push({x:-14,z,r:1.8},{x:14,z,r:1.8})}
+  obstacles.push({x:-18,z:31,r:2.4},{x:18,z:-31,r:2.4});
+
   let keys={},started=false,score=0,money=0,health=100,heading=0,pitch=-.18;
-  addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventPreventDefault&&e.preventDefault();});
+  addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();});
   addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
   document.getElementById('startBtn').onclick=()=>{document.getElementById('start').classList.add('hidden');started=true;document.getElementById('radio').classList.add('show');setTimeout(()=>document.getElementById('radio').classList.remove('show'),4000)};
-  let dragging=false;
-  addEventListener('mousedown',()=>{dragging=true});addEventListener('mouseup',()=>{dragging=false});
-  addEventListener('mousemove',e=>{if(!started)return;if(dragging||document.pointerLockElement===document.body){heading-=e.movementX*.003;pitch=Math.max(-.55,Math.min(.25,pitch-e.movementY*.002))}});
-  renderer.domElement.addEventListener('click',()=>{if(started&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});
+  let mouseX=innerWidth/2,mouseY=innerHeight/2,edgeLook={x:0,y:0};
+  addEventListener('mousemove',e=>{if(!started)return;
+    mouseX=e.clientX;mouseY=e.clientY;
+    heading-=e.movementX*.0022;
+    pitch=Math.max(-.55,Math.min(.25,pitch-e.movementY*.0018));
+  });
+  setInterval(()=>{if(!started)return;let ex=(mouseX-innerWidth/2)/(innerWidth/2),ey=(mouseY-innerHeight/2)/(innerHeight/2);edgeLook.x=Math.abs(ex)>.72?ex:0;edgeLook.y=Math.abs(ey)>.72?ey:0},40);
   const prompt=document.getElementById('prompt');let current=null;
   let walkTime=0;
   function update(dt){if(!started)return;let speed=((keys.shift||keys['shiftleft'])?8:4.5)*dt,dx=0,dz=0;
@@ -98,18 +122,27 @@
     dx=(Math.sin(heading)*forward+Math.cos(heading)*strafe)*speed;
     dz=(-Math.cos(heading)*forward+Math.sin(heading)*strafe)*speed;
     if(dx||dz){let len=Math.hypot(dx,dz);if(len>speed){dx*=speed/len;dz*=speed/len}}
-    police.position.x=Math.max(-74,Math.min(74,police.position.x+dx));police.position.z=Math.max(-74,Math.min(74,police.position.z+dz));
+    const nextX=Math.max(-74,Math.min(74,police.position.x+dx));
+    const nextZ=Math.max(-74,Math.min(74,police.position.z+dz));
+    const blocked=(x,z)=>obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.55);
+    if(!blocked(nextX,police.position.z))police.position.x=nextX;
+    if(!blocked(police.position.x,nextZ))police.position.z=nextZ;
     if(Math.abs(dx)+Math.abs(dz)>0){police.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10}
     else walkTime+=dt*2;
     let swing=Math.sin(walkTime)*.38*(Math.abs(dx)+Math.abs(dz)>0?1:.15);
     police.userData.legs?.forEach((leg,i)=>leg.rotation.x=swing*(i?1:-1));
+    // pedestres caminham pela calçada e animam as pernas
+    for(let p of pedestrians){p.userData.phase+=dt;p.position.x+=Math.sin(p.userData.dir)*dt*p.userData.speed;p.position.z+=Math.cos(p.userData.dir)*dt*p.userData.speed;
+      if(Math.abs(p.position.x)>68||Math.abs(p.position.z)>68){p.userData.dir+=Math.PI;p.position.x=Math.max(-68,Math.min(68,p.position.x));p.position.z=Math.max(-68,Math.min(68,p.position.z))}
+      p.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.userData.phase*7+i*Math.PI)*.25)
+    }
     // suspeitos vagam
     for(let s of suspects){if(s.userData.caught)continue;s.userData.phase+=dt;s.userData.dir+=Math.sin(s.userData.phase*.7)*dt*.05;let vx=Math.sin(s.userData.dir)*dt*.55,vz=Math.cos(s.userData.dir)*dt*.55;s.position.x+=vx;s.position.z+=vz;if(Math.abs(s.position.x)>70||Math.abs(s.position.z)>70)s.userData.dir+=Math.PI}
     current=null;let best=999;for(let s of suspects){if(s.userData.caught)continue;let d=s.position.distanceTo(police.position);if(d<4&&d<best){best=d;current=s}}
     if(current&&!keys._locked){prompt.innerHTML='<b>E</b> — ABORDAR SUSPEITO';prompt.classList.add('show')}else prompt.classList.remove('show');
   }
   addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&current&&!current.userData.caught){current.userData.caught=true;score++;money+=750;document.getElementById('money').textContent='R$ '+money.toLocaleString('pt-BR');document.getElementById('score').textContent=score+' ABORDAGENS';document.getElementById('missionText').textContent='Abordagem concluída — continue patrulhando';prompt.innerHTML='SUSPEITO ABORDADO ✓';prompt.classList.add('show');setTimeout(()=>prompt.classList.remove('show'),1800);document.getElementById('radio').textContent='📻 CENTRAL: “Suspeito detido. Ótimo trabalho.”';document.getElementById('radio').classList.add('show');setTimeout(()=>document.getElementById('radio').classList.remove('show'),3200)}});
-  const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);update(dt);const target=police.position.clone().add(new THREE.Vector3(0,2.7,0));const distance=11;const camPos=new THREE.Vector3(police.position.x-Math.sin(heading)*distance,police.position.y+5+pitch*8,police.position.z+Math.cos(heading)*distance);camera.position.lerp(camPos,.12);camera.lookAt(target);renderer.render(scene,camera)}animate();
+  const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);update(dt);const target=police.position.clone().add(new THREE.Vector3(0,2.7,0));const distance=11;if(edgeLook.x)heading-=edgeLook.x*.012;if(edgeLook.y)pitch=Math.max(-.55,Math.min(.25,pitch-edgeLook.y*.004));const camPos=new THREE.Vector3(police.position.x-Math.sin(heading)*distance,police.position.y+5+pitch*8,police.position.z+Math.cos(heading)*distance);camera.position.lerp(camPos,.12);camera.lookAt(target);renderer.render(scene,camera)}animate();
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
   </script>
 </body>
