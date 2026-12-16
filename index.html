@@ -53,7 +53,7 @@ function solid(x,z,w,d){const o={x,z,w:w/2,d:d/2};col.push(o);return o}
 function grp(x,z,p=scene){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);return g}
 // Mundo
 const RD=[-80,-40,0,40,80],cells=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)cells.push([-60+40*i,-60+40*j]);
-const lampMat=new THREE.MeshBasicMaterial({color:0x77746a}),hc=[0xd6b78e,0xd1c6ad,0xc9b38e,0xb7c5ad,0xe3c9c9,0xc7d6e6];scene.add(sun.target);
+const lampMat=new THREE.MeshBasicMaterial({color:0x77746a}),hc=[0xe8c98f,0xf0dfbb,0xd99a82,0xb9c9a7,0xe5b7ad,0xaec6d4,0xf0d4a0,0xd6c4df];scene.add(sun.target);
 box(270,.2,270,0,-.1,0,0x658b56);
 for(const L of RD){box(10,.06,210,L,.03,0,0x343a3e);box(210,.06,10,0,.04,L,0x343a3e)}
 for(const L of RD)for(let p=-96;p<98;p+=8)if(RD.every(r=>Math.abs(p-r)>6)){box(.14,.04,2.2,L,.08,p,0xe9dfb5);box(2.2,.04,.14,p,.09,L,0xe9dfb5)}
@@ -61,24 +61,33 @@ function tree(x,z){const g=grp(x,z);const t=new THREE.Mesh(new THREE.CylinderGeo
 function lamp(x,z){const g=grp(x,z);box(.12,4.2,.12,0,2.1,0,0x2b2f33,g);box(.8,.1,.1,0,4.15,0,0x2b2f33,g);const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.2),lampMat);b.position.set(.35,4.05,0);g.add(b);solid(x,z,.4,.4)}
 function bench(x,z){const g=grp(x,z);box(1.6,.1,.5,0,.5,0,0x8a5a32,g);box(1.6,.5,.08,0,.8,.2,0x8a5a32,g);box(.1,.5,.4,-.7,.25,0,0x333333,g);box(.1,.5,.4,.7,.25,0,0x333333,g);solid(x,z,1.6,.6)}
 function house(x,z,s,c,w){
-const g=grp(x,z),style=Math.random()*4|0,h=2.8+Math.random()*.55,front=s*2.04;
-const roofColors=[0x9b4935,0x6d4937,0xb85d3e,0x636b70],trim=[0xf1dfbd,0xe8d8b8,0xf5e4ce,0xe5e4dc];
+const g=grp(x,z),style=Math.random()*4|0,h=2.9+Math.random()*.5,front=s*2.04;
+const roofColors=[0xa9472f,0xb95537,0x8f4935,0x777b76],trim=[0xfff0d7,0xf1dfc5,0xe5eee0,0xf4e1d8];
 const roofColor=roofColors[Math.random()*roofColors.length|0],trimColor=trim[Math.random()*trim.length|0];
 box(w,h,4,0,h/2,0,c,g);
-// Painted corner trim makes the small homes feel less like identical blocks.
-box(.12,h,.13,-w/2+.12,h/2,front,trimColor,g);box(.12,h,.13,w/2-.12,h/2,front,trimColor,g);
-box(w,.13,.14,0,h-.12,front,trimColor,g);
-// Each home gets a different roof silhouette: tiled, flat/parapet, porch, or balcony.
-if(style===1){box(w+.35,.22,4.25,0,h+.11,0,roofColor,g);box(.16,.55,4.25,-w/2,h+.43,0,trimColor,g);box(.16,.55,4.25,w/2,h+.43,0,trimColor,g);box(w+.3,.55,.16,0,h+.43,-2.05,trimColor,g);box(w+.3,.55,.16,0,h+.43,2.05,trimColor,g);if(Math.random()<.65){box(.8,.75,.8,w*.24,h+.58,-.35,0x6c8580,g);box(.95,.12,.95,w*.24,h+.98,-.35,0x899f96,g)}}
-else{const roofH=style===3?1.05:1.25+Math.random()*.38,r=new THREE.Mesh(new THREE.ConeGeometry(w*(style===2?.86:.78),roofH,4),mat(roofColor));r.rotation.y=PI/4;r.position.y=h+roofH/2-.04;r.castShadow=true;g.add(r)}
-// A real front door and an individually arranged set of bright framed windows.
+// Pastel stucco, painted corner bands and a little tiled strip evoke Brazilian street fronts.
+box(.13,h,.15,-w/2+.12,h/2,front,trimColor,g);box(.13,h,.15,w/2-.12,h/2,front,trimColor,g);
+box(w,.14,.16,0,h-.12,front,trimColor,g);box(w*.92,.12,.13,0,.34,front+s*.09,style===2?0x347b78:0xc58752,g);
+// Mix common red ceramic roofs with flat-roof homes and rooftop water tanks.
+if(style===1){box(w+.35,.22,4.25,0,h+.11,0,0x777b76,g);box(.16,.55,4.25,-w/2,h+.43,0,trimColor,g);box(.16,.55,4.25,w/2,h+.43,0,trimColor,g);box(w+.3,.55,.16,0,h+.43,-2.05,trimColor,g);box(w+.3,.55,.16,0,h+.43,2.05,trimColor,g);if(Math.random()<.8){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.38,.4,.72,12),mat(0x7f9b9b));tank.position.set(w*.25,h+.88,-.25);tank.castShadow=true;g.add(tank);box(.86,.1,.86,w*.25,h+1.27,-.25,0x667c7d,g)}}
+else{
+// Two sloped panels make a recognizable clay-tile gable rather than a pointed pyramid.
+for(const side of[-1,1]){const tile=new THREE.Mesh(new THREE.BoxGeometry(w+.55,.18,2.62),mat(roofColor));tile.position.set(0,h+.68,side*.69);tile.rotation.x=side*.57;tile.castShadow=true;g.add(tile)}
+box(w+.65,.2,.24,0,h+.73,0,roofColor,g);
+// Gable ends close the roof and keep the silhouette house-like from the street.
+const shape=new THREE.Shape();shape.moveTo(-w/2,0);shape.lineTo(w/2,0);shape.lineTo(0,1.3);shape.closePath();const endGeo=new THREE.ShapeGeometry(shape);
+for(const side of[-1,1]){const end=new THREE.Mesh(endGeo,mat(c));end.position.set(0,h-.02,side*2);if(side<0)end.rotation.y=PI;g.add(end)}
+}
+// Front door, ceramic threshold and varied windows; many Brazilian homes have protective iron bars.
 const doorX=style===2?-w*.22:(Math.random()-.5)*.8,doorW=.78+Math.random()*.18;
 box(doorW+.16,1.82,.16,doorX,.91,front,trimColor,g);box(doorW,1.68,.1,doorX,.84,front+s*.1,Math.random()<.5?0x68432e:0x80553a,g);box(.07,.07,.07,doorX+doorW*.31,.83,front+s*.18,0xe2bb64,g);
 const windowXs=style===2?[w*.23]:[-w*.29,w*.29];
 for(const wx of windowXs){const wy=1.88,ww=style===2?1.05:.86+Math.random()*.2,wh=.82+Math.random()*.16;box(ww+.18,wh+.18,.13,wx,wy,front,trimColor,g);box(ww,wh,.08,wx,wy,front+s*.09,Math.random()<.5?0x8fc2ce:0x9bcbd2,g);box(.07,wh,.04,wx,wy,front+s*.15,0xf2e5cf,g);box(ww,.07,.04,wx,wy,front+s*.15,0xf2e5cf,g);box(ww+.24,.1,.24,wx,wy-wh/2-.08,front+s*.08,0xaaa49a,g);
+if(Math.random()<.78){for(let bar=-1;bar<=1;bar++)box(.045,wh+.04,.045,wx+bar*ww*.29,wy,front+s*.22,0x454b4b,g);box(ww+.04,.045,.045,wx,wy,front+s*.22,0x454b4b,g)}
 if(style===3){box(ww+.32,.1,.42,wx,wy-wh/2-.16,front+s*.25,0x555b5d,g);for(let bx=-1;bx<=1;bx++)box(.045,.42,.045,wx+bx*(ww/2),wy-wh/2-.38,front+s*.43,0x555b5d,g)}}
-if(style===2){box(w*.78,.13,1.05,0,2.48,front+s*.51,roofColor,g);for(let px of[-w*.34,w*.34])box(.09,1.25,.09,px,.63,front+s*.48,trimColor,g)}
-box(doorW+.7,.13,.72,doorX,.08,front+s*.42,0xa7a299,g);
+// A shaded front porch is frequent in warm-climate neighborhoods; balcony homes get a simple iron rail.
+if(style===2){box(w*.78,.16,1.05,0,2.48,front+s*.51,roofColor,g);box(w*.78,.1,.12,0,2.4,front+s*1.03,trimColor,g);for(let px of[-w*.34,w*.34])box(.1,1.25,.1,px,.63,front+s*.48,trimColor,g)}
+box(doorW+.7,.13,.72,doorX,.08,front+s*.42,0xb8a992,g);
 solid(x,z,w+.2,4.2)}
 const SP={'-20,-20':1,'20,20':1,'-20,20':1,'20,-20':1};for(const[cx,cz]of cells){box(30,.1,30,cx,.05,cz,0xb9b6aa);box(25,.12,25,cx,.06,cz,0x6f9a5c);
 for(const s of[-1,1]){if(SP[cx+','+cz])continue;for(const o of[-9,0,9])house(cx+o,cz+s*9.5,s,rnd(hc),4.6+Math.random()*1.2)}
